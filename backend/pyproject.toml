@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aws-finops-scheduler-backend"
+version = "0.1.0"
+description = "Compute_Lambda backend for AWS-FinOps-Scheduler (REST API + SPA host + scheduled executor)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "boto3",
+    "passlib[bcrypt]",
+    "PyJWT",
+    "tzdata",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "hypothesis",
+    "moto",
+]
+
+[tool.setuptools]
+# Flat layout: the backend modules live directly under this directory.
+py-modules = ["handler", "router"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["auth*", "domain*", "repositories*", "services*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]

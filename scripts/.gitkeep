@@ -1,0 +1,1 @@
+# build.sh (frontend build + copy into backend static/ + Lambda zip) is added in Task 17.

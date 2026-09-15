@@ -1,0 +1,8 @@
+# Runtime dependencies for the Compute_Lambda backend.
+boto3
+passlib[bcrypt]
+# passlib 1.7.4 reads bcrypt.__about__.__version__, removed in bcrypt>=4.1;
+# pin to a compatible release until passlib ships a fix.
+bcrypt<4.1
+PyJWT
+tzdata

@@ -1,0 +1,703 @@
+{
+  "pbtResults": {
+    "2.2 Write property test for history TTL computation": {
+      "status": "passed",
+      "lastRunTimestamp": 1789503093490
+    },
+    "2.4 Write property test for persistence retry behavior": {
+      "status": "passed",
+      "lastRunTimestamp": 1789503155988
+    },
+    "2.6 Write property test for history recency ordering": {
+      "status": "passed",
+      "lastRunTimestamp": 1789503418434
+    },
+    "4.2 Write property test for tag selector matching": {
+      "status": "passed",
+      "lastRunTimestamp": 1789503791327
+    },
+    "4.3 Write property test for action provider fan-out": {
+      "status": "passed",
+      "lastRunTimestamp": 1789503792287
+    },
+    "4.4 Write property test for per-instance error isolation": {
+      "status": "passed",
+      "lastRunTimestamp": 1789503793496
+    },
+    "4.6 Write property test for no-match outcome": {
+      "status": "passed",
+      "lastRunTimestamp": 1789504705045
+    },
+    "4.7 Write property test for per-instance outcome recording and summary": {
+      "status": "passed",
+      "lastRunTimestamp": 1789504706029
+    },
+    "4.8 Write property test for manual request input validation": {
+      "status": "passed",
+      "lastRunTimestamp": 1789504707220
+    },
+    "6.3 Write property test for JWT round-trip with bounded expiry": {
+      "status": "passed",
+      "lastRunTimestamp": 1789505014264
+    },
+    "6.4 Write property test for token rejection": {
+      "status": "passed",
+      "lastRunTimestamp": 1789505018073
+    },
+    "6.6 Write property test for indistinguishable credential failure": {
+      "status": "passed",
+      "lastRunTimestamp": 1789506336656
+    },
+    "6.7 Write property test for login refusal while reset required": {
+      "status": "passed",
+      "lastRunTimestamp": 1789506338109
+    },
+    "6.8 Write property test for lockout after five failures": {
+      "status": "passed",
+      "lastRunTimestamp": 1789506338906
+    },
+    "6.10 Write property test for reset gating": {
+      "status": "passed",
+      "lastRunTimestamp": 1789507551289
+    },
+    "6.11 Write property test for password change round-trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1789507552710
+    },
+    "6.12 Write property test for weak password rejection": {
+      "status": "passed",
+      "lastRunTimestamp": 1789507553759
+    },
+    "8.2 Write property test for rule validation": {
+      "status": "passed",
+      "lastRunTimestamp": 1789507851512
+    },
+    "8.3 Write property test for tag selector size bounds": {
+      "status": "passed",
+      "lastRunTimestamp": 1789507852915
+    },
+    "8.4 Write property test for timezone validity gate": {
+      "status": "passed",
+      "lastRunTimestamp": 1789507854623
+    },
+    "8.5 Write property test for custom cron validity gate": {
+      "status": "passed",
+      "lastRunTimestamp": 1789507855759
+    },
+    "8.6 Write property test for preset→cron translation": {
+      "status": "passed",
+      "lastRunTimestamp": 1789507856711
+    },
+    "8.8 Write property test for schedule mirrors rule": {
+      "status": "passed",
+      "lastRunTimestamp": 1789508399822
+    },
+    "8.9 Write property test for provisioning-failure safety": {
+      "status": "passed",
+      "lastRunTimestamp": 1789508400775
+    },
+    "8.10 Write property test for idempotent delete": {
+      "status": "passed",
+      "lastRunTimestamp": 1789508401947
+    }
+  },
+  "executionHistory": {
+    "2.1 Implement domain models and history TTL": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502566970
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502997810
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789503185437
+      }
+    ],
+    "2.3 Implement DynamoDB base client with retry-up-to-3": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502567081
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502998890
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789503187983
+      }
+    ],
+    "2.5 Implement rules, history, and config repositories": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502567186
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789503192685
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789503443204
+      }
+    ],
+    "3. Checkpoint - data layer": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502567276
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789503450971
+      }
+    ],
+    "4.1 Define the resource provider abstraction and EC2 provider": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502567373
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789503457435
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789503886175
+      }
+    ],
+    "4.5 Implement validation for manual action input and the `POST /api/actions` route": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502567426
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789503891154
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789504837858
+      }
+    ],
+    "5. Checkpoint - EC2 selection and manual actions": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502567473
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789504843757
+      }
+    ],
+    "6.1 Implement Auth_Secret access and bcrypt hashing": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502567536
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789504845184
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789505311136
+      }
+    ],
+    "6.2 Implement JWT issue/validate": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502567663
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789504846339
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789505307369
+      }
+    ],
+    "6.5 Implement login endpoint, auth middleware, and rate limiting": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502567715
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789505312217
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789506620638
+      }
+    ],
+    "6.9 Implement password change endpoint and must_reset gating": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502567759
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789506624375
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789507579319
+      }
+    ],
+    "7. Checkpoint - authentication": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502567822
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789507588499
+      }
+    ],
+    "8.1 Implement rule validation and preset→cron translation": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502567884
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789507589532
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789508156705
+      }
+    ],
+    "8.7 Implement scheduler service (EventBridge Scheduler CRUD)": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502567937
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789508157390
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789508709852
+      }
+    ],
+    "8.11 Implement rules CRUD endpoints wiring domain + repo + scheduler": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502567992
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789508712665
+      }
+    ],
+    "8.13 Implement the scheduled-execution handler": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502568048
+      }
+    ],
+    "10. Checkpoint - scheduling engine and executor": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502568105
+      }
+    ],
+    "11.1 Implement the list endpoints consumed by the UI": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502568221
+      }
+    ],
+    "11.2 Scaffold the Vite + TS SPA and API client": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502568270
+      }
+    ],
+    "11.3 Implement Login, Instances, Rules, and History pages": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502568312
+      }
+    ],
+    "11.4 Implement the ScheduleBuilder component": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502568374
+      }
+    ],
+    "12.1 Implement versions.tf and variables.tf": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502568437
+      }
+    ],
+    "12.2 Implement data.tf (DynamoDB tables)": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502568502
+      }
+    ],
+    "12.3 Implement compute.tf (Lambda + least-privilege IAM)": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502568560
+      }
+    ],
+    "12.4 Implement secrets.tf (Auth_Secret + bootstrap + resource policy)": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502568624
+      }
+    ],
+    "12.5 Implement scheduler.tf (EventBridge Scheduler group/permissions) and main.tf/outputs.tf wiring": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502568684
+      }
+    ],
+    "13.1 Implement the Terragrunt scaffold and complete example": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502568755
+      }
+    ],
+    "14.1 Implement network.tf": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502568802
+      }
+    ],
+    "15.1 Implement bastion.tf": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502568850
+      }
+    ],
+    "16.1 Implement the PR gate workflow": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502568915
+      }
+    ],
+    "16.2 Implement the release workflow": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502568976
+      }
+    ],
+    "17.1 Implement the build/packaging script": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502569028
+      }
+    ],
+    "17.2 Write the README": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502569086
+      }
+    ],
+    "1. Repository skeleton, Lambda dispatch base, and pytest harness": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502588591
+      },
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502992356
+      }
+    ],
+    "1.1 Write unit tests for health route and EventBridge event routing": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789502992219
+      }
+    ],
+    "2.2 Write property test for history TTL computation": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789503184530
+      }
+    ],
+    "2.4 Write property test for persistence retry behavior": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789503186893
+      }
+    ],
+    "2. Data models and DynamoDB persistence layer": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789503443272
+      }
+    ],
+    "2.6 Write property test for history recency ordering": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789503444611
+      }
+    ],
+    "2.7 Write unit tests for repositories against moto": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789503445568
+      }
+    ],
+    "4.2 Write property test for tag selector matching": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789503887397
+      }
+    ],
+    "4.3 Write property test for action provider fan-out": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789503888393
+      }
+    ],
+    "4.4 Write property test for per-instance error isolation": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789503889879
+      }
+    ],
+    "4.9 Write integration test for tag-query failure": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789504832727
+      }
+    ],
+    "4.8 Write property test for manual request input validation": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789504834072
+      }
+    ],
+    "4.7 Write property test for per-instance outcome recording and summary": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789504835459
+      }
+    ],
+    "4.6 Write property test for no-match outcome": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789504836853
+      }
+    ],
+    "4. EC2 resource selection and manual actions": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789504837935
+      }
+    ],
+    "6.3 Write property test for JWT round-trip with bounded expiry": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789505309402
+      }
+    ],
+    "6.4 Write property test for token rejection": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789505309722
+      }
+    ],
+    "6.8 Write property test for lockout after five failures": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789506619324
+      }
+    ],
+    "6.7 Write property test for login refusal while reset required": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789506623192
+      }
+    ],
+    "6.6 Write property test for indistinguishable credential failure": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789506623592
+      }
+    ],
+    "6.13 Write unit tests for auth allowlist and unauthenticated password change": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789507577230
+      }
+    ],
+    "6. Authentication: Secrets Manager, JWT, rate limiting, and password change": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789507579402
+      }
+    ],
+    "6.11 Write property test for password change round-trip": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789507579547
+      }
+    ],
+    "6.10 Write property test for reset gating": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789507580952
+      }
+    ],
+    "6.12 Write property test for weak password rejection": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789507582084
+      }
+    ],
+    "8.6 Write property test for preset→cron translation": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789508150000
+      }
+    ],
+    "8.5 Write property test for custom cron validity gate": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789508150871
+      }
+    ],
+    "8.4 Write property test for timezone validity gate": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789508152272
+      }
+    ],
+    "8.3 Write property test for tag selector size bounds": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789508153674
+      }
+    ],
+    "8.2 Write property test for rule validation": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789508154622
+      }
+    ],
+    "8.8 Write property test for schedule mirrors rule": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789508708650
+      }
+    ],
+    "8.10 Write property test for idempotent delete": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789508711277
+      }
+    ],
+    "8.9 Write property test for provisioning-failure safety": [
+      {
+        "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
+        "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
+        "timestamp": 1789508713662
+      }
+    ]
+  }
+}
