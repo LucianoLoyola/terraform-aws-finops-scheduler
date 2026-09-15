@@ -177,7 +177,7 @@ All test sub-tasks are marked optional (`*`). Unit tests are written but, per th
 - [x] 7. Checkpoint - authentication
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 8. Scheduling engine and EventBridge Scheduler provisioning
+- [x] 8. Scheduling engine and EventBridge Scheduler provisioning
   - [x] 8.1 Implement rule validation and preset→cron translation
     - Add `backend/domain/rules.py` (`Rule` model + field validation: action, time hour 0–23 / minute 0–59, IANA timezone, tag selector 1–50, preset/day subsets, 0–366 valid exception dates, cron mode) and `backend/domain/schedule.py` (`preset_to_cron`, IANA tz validation, custom-cron validation, exception-date evaluation in the rule timezone)
     - _Requirements: 1.2, 1.3, 1.4, 1.5, 1.8, 1.9, 1.10, 1.11, 5.1_
@@ -216,7 +216,7 @@ All test sub-tasks are marked optional (`*`). Unit tests are written but, per th
     - **Validates: Requirements 2.1, 2.3, 2.5, 2.6, 2.8**
     - Hypothesis over rules with mocked Scheduler; assert cron/tz/target on create+edit, removal on delete, exactly one per rule; tag comment
 
-  - [ ]* 8.9 Write property test for provisioning-failure safety
+  - [x]* 8.9 Write property test for provisioning-failure safety
     - **Property 8: Provisioning failure does not create an active rule**
     - **Validates: Requirements 2.2**
     - Hypothesis over creations where provisioning fails; assert rule not persisted active + error; tag comment
@@ -226,30 +226,30 @@ All test sub-tasks are marked optional (`*`). Unit tests are written but, per th
     - **Validates: Requirements 2.7**
     - Hypothesis over deletions with an already-absent schedule; assert success; tag comment
 
-  - [ ] 8.11 Implement rules CRUD endpoints wiring domain + repo + scheduler
+  - [x] 8.11 Implement rules CRUD endpoints wiring domain + repo + scheduler
     - Wire `POST/GET/PUT/DELETE /api/rules` (and `GET /api/rules/{id}`) in `router.py`: validate → provision/update/delete schedule → persist; 404 on missing rule for edit/delete; 502 on provisioning failure
     - _Requirements: 1.1, 1.6, 1.7, 1.12, 2.4_
 
-  - [ ]* 8.12 Write property test for rule CRUD round-trip and not-found
+  - [x] 8.12 Write property test for rule CRUD round-trip and not-found
     - **Property 5: Rule CRUD round-trip and not-found**
     - **Validates: Requirements 1.1, 1.6, 1.7, 1.12**
     - Hypothesis over valid rules with moto DynamoDB + mocked Scheduler; assert create/read/edit/delete round-trip and not-found rejection; tag comment
 
-  - [ ] 8.13 Implement the scheduled-execution handler
+  - [x] 8.13 Implement the scheduled-execution handler
     - Implement `execute_rule` invoked from the scheduler dispatch: load rule (record failed if load exceeds 10s; skipped if missing), evaluate exceptions in the rule timezone (skip + record), resolve by tags, start/stop, record per-instance/none/failed outcomes to history
     - _Requirements: 3.1, 3.2, 3.4, 3.7, 3.8, 3.9_
 
-  - [ ]* 8.14 Write property test for exception-date skipping
+  - [x]* 8.14 Write property test for exception-date skipping
     - **Property 10: Exception dates are skipped in the rule's timezone**
     - **Validates: Requirements 3.2**
     - Hypothesis over rules whose current date (in rule tz) is an exception; assert skip + no start/stop + skipped outcome; tag comment
 
-  - [ ]* 8.15 Write property test for missing-rule-at-execution
+  - [x]* 8.15 Write property test for missing-rule-at-execution
     - **Property 11: Missing rule at execution is skipped**
     - **Validates: Requirements 3.9**
     - Hypothesis over invocations referencing absent rules; assert skipped + no start/stop; tag comment
 
-  - [ ]* 8.16 Write integration test for scheduled load timeout
+  - [x]* 8.16 Write integration test for scheduled load timeout
     - Mocked slow/failed rule load → failed outcome recorded (Req 3.1)
     - _Requirements: 3.1_
 

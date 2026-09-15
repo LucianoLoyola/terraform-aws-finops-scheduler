@@ -59,13 +59,22 @@ def classify_invocation(event: Any) -> str:
 def handle_scheduler_invocation(event: dict, context: Any = None) -> dict:
     """Scheduled-execution seam (Req 10.5).
 
-    The full scheduled executor (load rule, evaluate exceptions, resolve tags,
-    start/stop, record history) is implemented in a later task. For now this is
-    the clearly-marked delegation point the dispatcher routes scheduler events
-    to, so wiring exists end-to-end without business logic.
+    Delegates to :func:`services.scheduled_executor.execute_rule`, which loads
+    the referenced rule, evaluates exception dates in the rule's timezone,
+    resolves instances by tag, starts/stops them, and records the outcome in the
+    History_Table (Req 3.1, 3.2, 3.4, 3.7, 3.8, 3.9).
     """
+    from services.scheduled_executor import execute_rule
+
     rule_id = event.get("rule_id")
-    return {"outcome": "scheduled", "routed": True, "rule_id": rule_id}
+    outcome = execute_rule(rule_id)
+    return {
+        "outcome": "scheduled",
+        "routed": True,
+        "rule_id": rule_id,
+        "disposition": outcome.disposition,
+        "event_id": outcome.event_id,
+    }
 
 
 def handle_unknown_invocation(event: Any, context: Any = None) -> dict:

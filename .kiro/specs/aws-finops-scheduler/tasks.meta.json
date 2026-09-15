@@ -99,6 +99,10 @@
     "8.10 Write property test for idempotent delete": {
       "status": "passed",
       "lastRunTimestamp": 1789508401947
+    },
+    "8.12 Write property test for rule CRUD round-trip and not-found": {
+      "status": "passed",
+      "lastRunTimestamp": 1789510066822
     }
   },
   "executionHistory": {
@@ -335,6 +339,11 @@
         "executionId": "bccc8f6e-db05-49fa-9b26-28d9b08a6433",
         "chatSessionId": "sess_66bb032a-9786-4613-a4c4-d86bd94fd13d",
         "timestamp": 1789508712665
+      },
+      {
+        "executionId": "6f690221-02f6-4430-bb8f-d7175584a047",
+        "chatSessionId": "sess_77dc5a4d-0624-44e8-b526-0a9a07752d4e",
+        "timestamp": 1789509758014
       }
     ],
     "8.13 Implement the scheduled-execution handler": [

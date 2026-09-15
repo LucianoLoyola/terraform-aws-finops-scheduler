@@ -75,12 +75,62 @@ def test_classify_unknown_event():
 
 
 def test_scheduler_event_routes_to_scheduled_execution_seam():
-    event = {"source": "scheduler", "rule_id": "rule-123"}
-    response = handler.handler(event)
+    # The scheduler seam now delegates to the real executor (execute_rule),
+    # which records to the History_Table. Back it with moto and reference a
+    # rule that does not exist, so the executor cleanly skips (Req 3.9) — the
+    # point of this test is that the scheduler event is *routed* to the executor.
+    import boto3
+    from moto import mock_aws
 
-    assert response["outcome"] == "scheduled"
-    assert response["routed"] is True
-    assert response["rule_id"] == "rule-123"
+    from repositories import dynamo, history_repo
+
+    with mock_aws():
+        dynamo.reset_clients()
+        boto3.client("dynamodb", region_name="us-east-1").create_table(
+            TableName="history",
+            AttributeDefinitions=[
+                {"AttributeName": "event_id", "AttributeType": "S"},
+                {"AttributeName": history_repo.RECENCY_PK_ATTR, "AttributeType": "S"},
+                {"AttributeName": history_repo.RECENCY_SK_ATTR, "AttributeType": "S"},
+            ],
+            KeySchema=[{"AttributeName": "event_id", "KeyType": "HASH"}],
+            GlobalSecondaryIndexes=[
+                {
+                    "IndexName": history_repo.RECENCY_INDEX,
+                    "KeySchema": [
+                        {"AttributeName": history_repo.RECENCY_PK_ATTR, "KeyType": "HASH"},
+                        {"AttributeName": history_repo.RECENCY_SK_ATTR, "KeyType": "RANGE"},
+                    ],
+                    "Projection": {"ProjectionType": "ALL"},
+                }
+            ],
+            BillingMode="PAY_PER_REQUEST",
+        )
+        boto3.client("dynamodb", region_name="us-east-1").create_table(
+            TableName="config",
+            AttributeDefinitions=[{"AttributeName": "key", "AttributeType": "S"}],
+            KeySchema=[{"AttributeName": "key", "KeyType": "HASH"}],
+            BillingMode="PAY_PER_REQUEST",
+        )
+        # The rules table exists but is empty, so the referenced rule is absent
+        # (a clean "skipped"), rather than the table itself being missing.
+        boto3.client("dynamodb", region_name="us-east-1").create_table(
+            TableName="rules",
+            AttributeDefinitions=[{"AttributeName": "rule_id", "AttributeType": "S"}],
+            KeySchema=[{"AttributeName": "rule_id", "KeyType": "HASH"}],
+            BillingMode="PAY_PER_REQUEST",
+        )
+
+        event = {"source": "scheduler", "rule_id": "rule-123"}
+        response = handler.handler(event)
+
+        assert response["outcome"] == "scheduled"
+        assert response["routed"] is True
+        assert response["rule_id"] == "rule-123"
+        # The executor ran (missing rule -> skipped) and recorded an event.
+        assert response["disposition"] == "skipped"
+
+    dynamo.reset_clients()
 
 
 # --- HTTP event routes to the REST seam (Req 10.2) --------------------------
