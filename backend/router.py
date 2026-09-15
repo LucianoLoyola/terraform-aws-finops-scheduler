@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 from typing import Any, Callable, Optional
+from uuid import uuid4
 
 from auth import secrets
 from auth.jwt import (
@@ -27,10 +28,13 @@ from auth.jwt import (
     validate_token,
 )
 from domain.actions import ManualActionValidationError, parse_manual_action
-from repositories import config_repo
+from domain.rules import RuleValidationError, validate_rule
+from repositories import config_repo, rules_repo
 from repositories.history_repo import HistoryWriteError
+from services import scheduler_service
 from services.actions_service import execute_manual_action
 from services.resource_provider import TagQueryError
+from services.scheduler_service import ScheduleProvisioningError
 
 # Actor recorded on manual actions when no authenticated context is available.
 # The full auth context is wired in Task 6; until then the router reads the
@@ -333,6 +337,176 @@ def change_password(event: dict, context: Any = None) -> dict:
     return _json_response(200, {"status": "password_changed"})
 
 
+# --- Rules CRUD (Req 1.1, 1.6, 1.7, 1.12, 2.4) ------------------------------
+
+# The rule fields a caller may supply; the ``rule_id`` and ``scheduler_name``
+# are owned by the system (generated on create, preserved across an edit) and
+# are never taken from the request body.
+_RULE_INPUT_FIELDS = (
+    "name",
+    "action",
+    "tag_selector",
+    "schedule_type",
+    "preset",
+    "days",
+    "time",
+    "timezone",
+    "exceptions",
+    "cron_expr",
+    "enabled",
+)
+
+
+def _validation_error_response(exc: RuleValidationError) -> dict:
+    """Build the ``400 validation_error`` response naming the field (Req 1.10).
+
+    An invalid IANA timezone raised by :func:`validate_rule` surfaces here as a
+    ``timezone`` field error, satisfying Req 2.4 without persisting anything.
+    """
+    return _json_response(
+        400,
+        {"error": "validation_error", "field": exc.field, "detail": exc.detail},
+    )
+
+
+def _rule_payload_from_body(body: Any, rule_id: str) -> dict[str, Any]:
+    """Assemble a stored rule dict from a request body and a ``rule_id``.
+
+    Only the caller-supplied input fields are copied; the ``rule_id`` is fixed
+    by the system. ``scheduler_service`` sets ``scheduler_name`` when it
+    provisions the schedule, so it is not read from the body.
+    """
+    payload: dict[str, Any] = {"rule_id": rule_id}
+    for key in _RULE_INPUT_FIELDS:
+        if key in body:
+            payload[key] = body[key]
+    return payload
+
+
+def create_rule(event: dict, context: Any = None) -> dict:
+    """``POST /api/rules`` — validate, provision the schedule, then persist.
+
+    Flow (design.md → REST API Contracts, Req 1.1, 2.2, 2.4):
+
+    1. Parse + validate the body (:func:`validate_rule`). A validation failure —
+       including an unrecognized IANA timezone (Req 2.4) — returns 400
+       ``validation_error`` naming the field, without persisting (Req 1.10).
+    2. Generate a fresh ``rule_id`` (uuid4).
+    3. Provision the EventBridge schedule **before** persisting
+       (:func:`scheduler_service.create_schedule`). If provisioning fails, return
+       502 ``schedule_provisioning_failed`` and do **not** persist the rule
+       (Req 2.2).
+    4. Persist the rule (:func:`rules_repo.create`) and return 201
+       ``{rule_id, scheduler_name}`` (Req 1.1).
+    """
+    try:
+        body = _parse_json_body(event)
+    except ValueError:
+        return _json_response(
+            400, {"error": "validation_error", "detail": "malformed JSON body"}
+        )
+    if not isinstance(body, dict):
+        return _json_response(
+            400, {"error": "validation_error", "detail": "request body must be an object"}
+        )
+
+    rule_id = str(uuid4())
+    payload = _rule_payload_from_body(body, rule_id)
+
+    # Validate before touching any external state (Req 1.10, 2.4).
+    try:
+        validate_rule(payload)
+    except RuleValidationError as exc:
+        return _validation_error_response(exc)
+
+    # Provision-before-persist: a provisioning failure must not leave an active
+    # rule behind (Req 2.2).
+    try:
+        scheduler_service.create_schedule(payload)
+    except ScheduleProvisioningError:
+        return _json_response(502, {"error": "schedule_provisioning_failed"})
+
+    rules_repo.create(payload)
+    return _json_response(
+        201,
+        {"rule_id": rule_id, "scheduler_name": payload.get("scheduler_name", "")},
+    )
+
+
+def list_rules_route(event: dict, context: Any = None) -> dict:
+    """``GET /api/rules`` — list all stored rules."""
+    return _json_response(200, {"rules": rules_repo.list_rules()})
+
+
+def get_rule(event: dict, context: Any = None, rule_id: str = "") -> dict:
+    """``GET /api/rules/{rule_id}`` — return a single rule or 404 (Req 1.12)."""
+    rule = rules_repo.get(rule_id)
+    if rule is None:
+        return _json_response(404, {"error": "rule_not_found"})
+    return _json_response(200, {"rule": rule})
+
+
+def update_rule(event: dict, context: Any = None, rule_id: str = "") -> dict:
+    """``PUT /api/rules/{rule_id}`` — edit an existing rule (Req 1.6, 1.12, 2.4).
+
+    404 ``rule_not_found`` if the rule does not exist (Req 1.12). Otherwise the
+    body is validated (Req 1.10/2.4), the backing schedule is converged
+    (:func:`scheduler_service.update_schedule`), and the rule is overwritten
+    (:func:`rules_repo.update`). A provisioning failure returns 502
+    ``schedule_provisioning_failed`` without modifying the stored rule.
+    """
+    existing = rules_repo.get(rule_id)
+    if existing is None:
+        return _json_response(404, {"error": "rule_not_found"})
+
+    try:
+        body = _parse_json_body(event)
+    except ValueError:
+        return _json_response(
+            400, {"error": "validation_error", "detail": "malformed JSON body"}
+        )
+    if not isinstance(body, dict):
+        return _json_response(
+            400, {"error": "validation_error", "detail": "request body must be an object"}
+        )
+
+    payload = _rule_payload_from_body(body, rule_id)
+
+    try:
+        validate_rule(payload)
+    except RuleValidationError as exc:
+        return _validation_error_response(exc)
+
+    try:
+        scheduler_service.update_schedule(payload)
+    except ScheduleProvisioningError:
+        return _json_response(502, {"error": "schedule_provisioning_failed"})
+
+    rules_repo.update(payload)
+    return _json_response(
+        200,
+        {"rule_id": rule_id, "scheduler_name": payload.get("scheduler_name", "")},
+    )
+
+
+def delete_rule(event: dict, context: Any = None, rule_id: str = "") -> dict:
+    """``DELETE /api/rules/{rule_id}`` — delete a rule (Req 1.7, 1.12, 2.6, 2.7).
+
+    404 ``rule_not_found`` if the rule does not exist (Req 1.12). Otherwise the
+    backing schedule is deleted (idempotent — a missing schedule is swallowed by
+    :func:`scheduler_service.delete_schedule`, Req 2.7) and the rule is removed
+    from the ``rules`` table (Req 1.7).
+    """
+    existing = rules_repo.get(rule_id)
+    if existing is None:
+        return _json_response(404, {"error": "rule_not_found"})
+
+    scheduler_name = existing.get("scheduler_name") or rule_id
+    scheduler_service.delete_schedule(scheduler_name)
+    rules_repo.delete(rule_id)
+    return _json_response(200, {"status": "deleted", "rule_id": rule_id})
+
+
 # Route table skeleton: (method, path) -> handler. Only the health route is
 # wired in Task 1; the remaining REST routes are added by later tasks.
 ROUTE_TABLE: dict[tuple[str, str], Callable[[dict, Any], dict]] = {
@@ -340,6 +514,20 @@ ROUTE_TABLE: dict[tuple[str, str], Callable[[dict, Any], dict]] = {
     ("POST", "/api/login"): login,
     ("POST", "/api/actions"): manual_action,
     ("POST", "/api/password"): change_password,
+    ("GET", "/api/rules"): list_rules_route,
+    ("POST", "/api/rules"): create_rule,
+}
+
+# Parameterized routes keyed by ``(method, collection prefix)``. When an exact
+# ROUTE_TABLE match fails, :func:`_match_parameterized` detects the
+# ``/api/rules/<id>`` shape and dispatches to the matching handler, passing the
+# extracted ``rule_id`` as a keyword argument. This keeps the exact-match table
+# authoritative for the fixed routes (health, login, actions, password, and the
+# ``/api/rules`` collection) while supporting the item routes.
+PARAM_ROUTE_TABLE: dict[tuple[str, str], Callable[..., dict]] = {
+    ("GET", "/api/rules"): get_rule,
+    ("PUT", "/api/rules"): update_rule,
+    ("DELETE", "/api/rules"): delete_rule,
 }
 
 # The single protected endpoint permitted while ``must_reset`` is true
@@ -440,6 +628,29 @@ def _extract_method_and_path(event: dict) -> tuple[str, str]:
     return method, path
 
 
+def _match_parameterized(
+    method: str, path: str
+) -> Optional[tuple[Callable[..., dict], dict[str, str]]]:
+    """Resolve a single-parameter item route like ``/api/rules/<id>``.
+
+    Returns ``(handler, {"rule_id": <id>})`` when ``path`` is a
+    ``/api/rules/<id>`` item path with a non-empty, single-segment id and the
+    ``(method, "/api/rules")`` pair is registered in :data:`PARAM_ROUTE_TABLE`;
+    otherwise ``None`` so the caller falls back to a 404. A trailing slash or an
+    id containing a ``/`` (extra segments) does not match.
+    """
+    prefix = "/api/rules/"
+    if not path.startswith(prefix):
+        return None
+    rule_id = path[len(prefix):]
+    if not rule_id or "/" in rule_id:
+        return None
+    handler = PARAM_ROUTE_TABLE.get((method, "/api/rules"))
+    if handler is None:
+        return None
+    return handler, {"rule_id": rule_id}
+
+
 def route_http(event: dict, context: Any = None) -> dict:
     """Route an HTTP_Invocation.
 
@@ -455,10 +666,19 @@ def route_http(event: dict, context: Any = None) -> dict:
             if blocked is not None:
                 return blocked
 
+            # Exact (method, path) match first (health, login, actions,
+            # password, /api/rules collection).
             route = ROUTE_TABLE.get((method, path))
-            if route is None:
-                return _json_response(404, {"error": "not_found"})
-            return route(event, context)
+            if route is not None:
+                return route(event, context)
+
+            # Then the parameterized item routes (/api/rules/<id>).
+            matched = _match_parameterized(method, path)
+            if matched is not None:
+                handler, params = matched
+                return handler(event, context, **params)
+
+            return _json_response(404, {"error": "not_found"})
 
         # Non-/api paths: SPA static asset / index.html fallback seam
         # (Req 10.3, 10.4), implemented in a later task.
