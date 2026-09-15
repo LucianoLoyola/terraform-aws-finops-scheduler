@@ -253,23 +253,23 @@ All test sub-tasks are marked optional (`*`). Unit tests are written but, per th
     - Mocked slow/failed rule load → failed outcome recorded (Req 3.1)
     - _Requirements: 3.1_
 
-- [ ] 9. Router dispatch/routing/error-masking property coverage
-  - [ ]* 9.1 Write property test for invocation dispatch classification
+- [x] 9. Router dispatch/routing/error-masking property coverage
+  - [x]* 9.1 Write property test for invocation dispatch classification
     - **Property 29: Invocation dispatch classification**
     - **Validates: Requirements 10.1, 10.5, 10.6**
     - Hypothesis over events; assert HTTP vs scheduler vs unknown classification and correct routing; tag comment
 
-  - [ ]* 9.2 Write property test for HTTP routing and SPA fallback
+  - [x]* 9.2 Write property test for HTTP routing and SPA fallback
     - **Property 30: HTTP request routing and SPA fallback**
     - **Validates: Requirements 10.2, 10.3, 10.4**
     - Hypothesis over paths; `/api/` → REST, asset → asset+content-type, else `index.html`+HTML; tag comment
 
-  - [ ]* 9.3 Write property test for unhandled error masking
+  - [x]* 9.3 Write property test for unhandled error masking
     - **Property 31: Unhandled REST errors are masked**
     - **Validates: Requirements 10.7**
     - Hypothesis over handlers raising unhandled errors; assert generic error with no internal detail; tag comment
 
-- [ ] 10. Checkpoint - scheduling engine and executor
+- [x] 10. Checkpoint - scheduling engine and executor
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 11. Frontend SPA (React + Vite + TypeScript) and supporting endpoints
