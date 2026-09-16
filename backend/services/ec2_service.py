@@ -108,6 +108,36 @@ class EC2Provider:
 
         return instance_ids
 
+    def list_instances(self) -> list[dict]:
+        """Return a summary of every EC2 instance for the Web_UI (Req 6.4 UI feed).
+
+        Each entry carries the instance id, current state, a ``Name`` tag (when
+        present), and the full tag map so the UI can display and group by tags.
+        A describe failure surfaces as :class:`TagQueryError` so the caller can
+        return an error response.
+        """
+        instances: list[dict] = []
+        try:
+            paginator = self._ec2().get_paginator("describe_instances")
+            for page in paginator.paginate():
+                for reservation in page.get("Reservations", []):
+                    for inst in reservation.get("Instances", []):
+                        tags = {
+                            t["Key"]: t["Value"] for t in inst.get("Tags", []) or []
+                        }
+                        instances.append(
+                            {
+                                "instance_id": inst["InstanceId"],
+                                "state": inst.get("State", {}).get("Name", "unknown"),
+                                "name": tags.get("Name", ""),
+                                "instance_type": inst.get("InstanceType", ""),
+                                "tags": tags,
+                            }
+                        )
+        except _EC2_ERRORS as exc:
+            raise TagQueryError(self.resource_type, {}, exc) from exc
+        return instances
+
     # --- actions ------------------------------------------------------------
 
     def start(self, resource_ids: list[str]) -> list[ActionResult]:

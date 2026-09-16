@@ -438,6 +438,29 @@ def list_rules_route(event: dict, context: Any = None) -> dict:
     return _json_response(200, {"rules": rules_repo.list_rules()})
 
 
+def list_instances_route(event: dict, context: Any = None) -> dict:
+    """``GET /api/instances`` — list EC2 instances for the Web_UI.
+
+    Delegates to the default (EC2) provider. A tag-query/describe failure is
+    surfaced as 502 ``instances_query_failed``.
+    """
+    from services.resource_provider import default_provider
+
+    provider = default_provider()
+    try:
+        instances = provider.list_instances()
+    except TagQueryError:
+        return _json_response(502, {"error": "instances_query_failed"})
+    return _json_response(200, {"instances": instances})
+
+
+def list_history_route(event: dict, context: Any = None) -> dict:
+    """``GET /api/history`` — list action history most-recent-first (Req 6.4, 6.7)."""
+    from repositories import history_repo
+
+    return _json_response(200, {"events": history_repo.list_events()})
+
+
 def get_rule(event: dict, context: Any = None, rule_id: str = "") -> dict:
     """``GET /api/rules/{rule_id}`` — return a single rule or 404 (Req 1.12)."""
     rule = rules_repo.get(rule_id)
@@ -516,6 +539,8 @@ ROUTE_TABLE: dict[tuple[str, str], Callable[[dict, Any], dict]] = {
     ("POST", "/api/password"): change_password,
     ("GET", "/api/rules"): list_rules_route,
     ("POST", "/api/rules"): create_rule,
+    ("GET", "/api/instances"): list_instances_route,
+    ("GET", "/api/history"): list_history_route,
 }
 
 # Parameterized routes keyed by ``(method, collection prefix)``. When an exact
