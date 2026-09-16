@@ -187,4 +187,4 @@ def test_non_api_path_routes_to_spa_seam():
     response = router.route_http(event)
 
     assert response["statusCode"] == 200
-    assert response["headers"]["Content-Type"] == "text/html"
+    assert response["headers"]["Content-Type"].startswith("text/html")

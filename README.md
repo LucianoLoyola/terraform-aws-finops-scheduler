@@ -1,2 +1,196 @@
-# FinOps-Scheduler
-A FinOps module with a built-in UI to automate the shutdown and startup of AWS resources (EC2, RDS, Aurora, Beanstalk, EKS). Optimize costs and deploy it anywhere: Lambda, ECS Fargate, Kubernetes, or EC2.
+# AWS-FinOps-Scheduler
+
+Low-cost, serverless tool to schedule and manually trigger **start/stop of
+Amazon EC2 instances**, with a private web UI, its own authentication, and
+complex recurrence rules. It is deployed **once per AWS account** as a reusable
+Terraform module (consumable via Terragrunt) and runs entirely on scale-to-zero
+components (Lambda + DynamoDB on-demand + EventBridge Scheduler + a single VPC
+interface endpoint).
+
+The MVP targets EC2; the backend's `services/` layer is abstracted around a
+*resource provider* so RDS/ECS/EKS/Beanstalk can be added later without
+rewriting the core.
+
+> Terraform Registry name: **`terraform-aws-finops-scheduler`**
+
+## Architecture
+
+```
+Operator (VPN / Direct Connect)                 Optional bastion (SSM)
+        │  https://finops-scheduler.<domain>            │ SSM port-forward
+        ▼                                               ▼
+ Route53 private zone ─────────► execute-api VPC Interface Endpoint
+                                              │
+                                              ▼
+                         API Gateway REST (PRIVATE, resource policy
+                         allows only the VPC endpoint) ── Lambda proxy
+                                              │
+        ┌─────────────────────────────────────┼───────────────────────────┐
+        ▼                    ▼                 ▼                ▼           ▼
+  Compute_Lambda      DynamoDB (rules,   Secrets Manager   EventBridge   EC2
+  (API + SPA +        history+TTL,       (creds + JWT key, Scheduler     start/
+  scheduler exec)     config)            allow-one/deny)   (1 per rule)  stop
+```
+
+- **Single Lambda** (Python + boto3) serves the REST API under `/api/*`, serves
+  the React SPA (with client-side route fallback to `index.html`), and is the
+  target of EventBridge Scheduler (`{"source":"scheduler","rule_id":...}`).
+- **Zero public exposure**: a PRIVATE API Gateway reachable only through the
+  `execute-api` VPC interface endpoint, fronted by a private custom domain in a
+  Route53 private hosted zone with a regional ACM certificate.
+- **Auth**: username/password in Secrets Manager (bcrypt), HS256 JWT sessions,
+  login rate limiting, and a forced first-login password reset. The secret's
+  resource policy allows exactly the Lambda role and explicitly denies everyone
+  else.
+
+## Repository layout
+
+```
+.
+├── *.tf                     # Terraform module (flat, at repo root)
+├── .boilerplate/            # terragrunt scaffold (boilerplate.yml + template)
+├── examples/complete/       # example Terragrunt consumption
+├── backend/                 # Python Lambda (API + SPA + scheduler executor)
+│   ├── handler.py router.py domain/ services/ repositories/ auth/ static/
+│   └── tests/               # pytest + Hypothesis (property-based) + moto
+├── frontend/                # React 19 + Vite 8 + TypeScript SPA
+├── scripts/build.sh         # frontend build -> backend/static -> lambda.zip
+└── .github/workflows/       # pr-checks.yml (gate) + release.yml
+```
+
+## Prerequisites
+
+- An **existing VPC** and **1–6 subnets** (the module does not create them).
+- Connectivity to reach the private endpoint: a **VPN / Direct Connect**, or
+  enable the optional **SSM bastion** (see below).
+- An **existing Route53 private hosted zone** (associated with the VPC) for the
+  friendly domain; supply `hosted_zone_id` (or `hosted_zone_name`).
+- Tooling: **Terraform `>= 1.16, < 2.0`**, **Terragrunt `>= 1.1, < 2.0`**,
+  **Node `>= 20`** and **Python `>= 3.11`** to build the Lambda package.
+
+## Build the Lambda package
+
+```bash
+scripts/build.sh            # builds the SPA, vendors deps, emits .build/lambda.zip
+```
+
+The script builds the SPA into `backend/static/`, stages the Python backend with
+its runtime dependencies, and produces `.build/lambda.zip`. Point the module's
+`lambda_zip_path` at that artifact.
+
+## Deploy (Terragrunt)
+
+Scaffold a live config from the module with `terragrunt scaffold`, or copy
+`examples/complete/terragrunt.hcl`. Minimal inputs:
+
+```hcl
+terraform { source = "../../" }  # or the module's registry/git source
+
+inputs = {
+  vpc_id          = "vpc-0123456789abcdef0"
+  subnet_ids      = ["subnet-aaa", "subnet-bbb"]
+  internal_cidr   = "10.0.0.0/16"
+  domain_name     = "finops-scheduler.example.com"
+  hosted_zone_id  = "Z0123456789ABCDEFGHIJ"
+  lambda_zip_path = "../../.build/lambda.zip"
+
+  history_ttl_days      = 90
+  enable_bastion_access = false
+}
+```
+
+```bash
+terragrunt init
+terragrunt plan
+terragrunt apply
+```
+
+### First login
+
+Terraform seeds the operator credential with `must_reset = true`. The first
+login is refused with `password_reset_required`; call `POST /api/password` with
+a new password (≥ 12 chars, at least one letter and one digit) to set your own
+credential — after which normal login issues a JWT.
+
+## Inputs
+
+| Variable | Type | Default | Description |
+| --- | --- | --- | --- |
+| `vpc_id` | string | — | Existing VPC id (required, non-empty). |
+| `subnet_ids` | list(string) | — | 1–6 existing subnet ids for the endpoint/bastion. |
+| `internal_cidr` | string | `10.0.0.0/8` | CIDR allowed to reach the endpoint on 443. |
+| `domain_name` | string | `finops-scheduler.example.com` | Private custom domain. |
+| `hosted_zone_id` | string | `""` | Route53 private zone id (or use `hosted_zone_name`). |
+| `hosted_zone_name` | string | `""` | Route53 private zone name (alternative to id). |
+| `history_ttl_days` | number | `90` | History retention (1–365) via DynamoDB TTL. |
+| `enable_bastion_access` | bool | `false` | Provision the optional SSM bastion. |
+| `lambda_zip_path` | string | `""` | Path to the built `lambda.zip` (from `scripts/build.sh`). |
+| `lambda_memory_size` | number | `512` | Lambda memory (MB). |
+| `lambda_timeout` | number | `30` | Lambda timeout (s). |
+| `log_retention_days` | number | `30` | CloudWatch Logs retention. |
+| `name_prefix` | string | `finops-scheduler` | Resource name prefix. |
+| `region` | string | `""` | Region for building service names (defaults to provider). |
+| `tags` | map(string) | `{}` | Extra tags merged onto resources. |
+
+## Outputs
+
+`api_invoke_url`, `custom_domain_name`, `custom_domain_regional_domain_name`,
+`rest_api_id`, `vpc_endpoint_id`, `secret_arn`, `scheduler_group_name`,
+`scheduler_role_arn`, `lambda_function_arn`, `lambda_function_name`,
+`dynamodb_table_names`, `bastion_instance_id` (null when the bastion is
+disabled).
+
+## Access
+
+### Over VPN / Direct Connect (recommended)
+
+With the Route53 private zone reachable, browse to
+`https://finops-scheduler.<domain>` directly — DNS resolves to the VPC
+endpoint and the private custom domain serves the UI.
+
+### Without VPN — optional SSM bastion
+
+Set `enable_bastion_access = true` to provision a `t4g.nano` Amazon Linux 2023
+(arm64) instance with no public IP and SSM Session Manager access. Reach the UI
+via SSM port forwarding to the endpoint:
+
+```bash
+aws ssm start-session \
+  --target <bastion_instance_id> \
+  --document-name AWS-StartPortForwardingSessionToRemoteHost \
+  --parameters '{"host":["<vpc-endpoint-dns>"],"portNumber":["443"],"localPortNumber":["8443"]}'
+```
+
+Then open `https://localhost:8443` with `Host: finops-scheduler.<domain>` (or an
+`/etc/hosts` entry). Note: through the bastion the friendly hostname does not
+resolve natively — that clean resolution is the VPN / Route53 path.
+
+## Development
+
+```bash
+# Backend (Python)
+cd backend && python -m venv .venv && . .venv/bin/activate
+pip install -r requirements-dev.txt
+pytest -q                     # unit + property-based (Hypothesis) + moto
+
+# Frontend (Node >= 20)
+cd frontend && npm install --legacy-peer-deps
+npm run build                 # emits into ../backend/static
+npm test                      # Vitest + React Testing Library
+```
+
+## CI/CD
+
+- **`pr-checks.yml`** (PR → `main`): `terraform fmt -check`, `terraform
+  validate`, `tflint`, and a build of the Lambda package. These are the blocking
+  merge gate; unit tests run separately and do not block merges.
+- **`release.yml`** (push to `main`): semantic versioning (release-please)
+  creates a `vX.Y.Z` tag and GitHub Release, which the public Terraform Registry
+  indexes.
+
+## Extending beyond EC2
+
+Implement the `ResourceProvider` protocol (`resolve` / `start` / `stop`) in
+`backend/services/` for the new compute type and register it; the router,
+domain, scheduling, and history layers are unchanged. Rules default to the
+`ec2` provider.

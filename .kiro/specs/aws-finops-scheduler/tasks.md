@@ -354,16 +354,16 @@ All test sub-tasks are marked optional (`*`). Unit tests are written but, per th
     - Add `.github/workflows/release.yml` (push to main): derive semantic version → create `vX.Y.Z` tag → create GitHub Release so the public registry indexes `terraform-aws-finops-scheduler`; report a failing status if publication fails
     - _Requirements: 15.4, 15.5, 15.6_
 
-- [ ] 17. End-to-end integration, packaging, and docs
-  - [ ] 17.1 Implement the build/packaging script
+- [x] 17. End-to-end integration, packaging, and docs
+  - [x] 17.1 Implement the build/packaging script
     - Add `scripts/build.sh`: build the frontend, copy the bundle into the backend `static/`, and zip the Python + assets into the Lambda deployment package; ensure `compute.tf` consumes this artifact so the SPA is served by the Lambda (SPA fallback wired in `router.py`)
     - _Requirements: 10.3, 10.4_
 
-  - [ ] 17.2 Write the README
+  - [x] 17.2 Write the README
     - Document the name AWS-FinOps-Scheduler, all variables, prerequisites (existing VPC, domain, Route53 zone), access guidance (VPN and bastion/SSM `AWS-StartPortForwardingSessionToRemoteHost`), Terragrunt scaffold usage, and the Terragrunt `>= 1.1, < 2.0` constraint
     - _Requirements: 13.3, 14.8_
 
-  - [ ]* 17.3 Add packaged-artifact smoke tests
+  - [x]* 17.3 Add packaged-artifact smoke tests
     - Automated checks that the built package contains the SPA under `static/` and that the handler serves `index.html` for a non-`/api/` path and an asset for a bundled path
     - _Requirements: 10.3, 10.4_
 

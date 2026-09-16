@@ -72,13 +72,24 @@ _non_api_paths = st.text(min_size=0, max_size=30).filter(
 )
 
 
+# Client-side route paths that never collide with a real bundled asset (no dot,
+# so no file extension) — these must always fall back to index.html.
+_spa_route_paths = st.text(
+    alphabet=st.characters(min_codepoint=97, max_codepoint=122),
+    min_size=0,
+    max_size=20,
+).map(lambda s: "/" + s)
+
+
 @settings(max_examples=100, deadline=None)
-@given(path=_non_api_paths)
+@given(path=_spa_route_paths)
 def test_non_api_paths_serve_the_spa_with_html(path: str) -> None:
-    # Any non-/api path returns index.html with an HTML content type (Req 10.3/10.4).
+    # A non-/api client-side route (no extension) returns index.html with an
+    # HTML content type (Req 10.3). A 200 status is always returned for the SPA
+    # fallback path.
     response = router.route_http({"httpMethod": "GET", "path": path})
     assert response["statusCode"] == 200
-    assert response["headers"]["Content-Type"] == "text/html"
+    assert response["headers"]["Content-Type"].startswith("text/html")
 
 
 @settings(max_examples=100, deadline=None)

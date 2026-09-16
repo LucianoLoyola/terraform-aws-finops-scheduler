@@ -16,7 +16,9 @@ present here as clearly-marked seams so no code is orphaned.
 
 from __future__ import annotations
 
+import base64
 import json
+import os
 from typing import Any, Callable, Optional
 from uuid import uuid4
 
@@ -712,15 +714,103 @@ def route_http(event: dict, context: Any = None) -> dict:
         return _json_response(500, {"error": "internal_error"})
 
 
-def serve_spa(event: dict, context: Any = None) -> dict:
-    """SPA static-asset / ``index.html`` fallback seam (Req 10.3, 10.4).
+# Directory holding the built SPA bundle (populated by scripts/build.sh). It
+# sits alongside this module inside the Lambda package.
+_STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 
-    Serving the bundled SPA from ``static/`` is implemented in a later task once
-    the frontend bundle exists. For now this returns a placeholder HTML response
-    so the non-API routing path is wired end-to-end.
+# Minimal content-type map for the assets the SPA build emits.
+_CONTENT_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".mjs": "text/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".json": "application/json",
+    ".svg": "image/svg+xml",
+    ".ico": "image/x-icon",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".woff": "font/woff",
+    ".woff2": "font/woff2",
+    ".map": "application/json",
+    ".txt": "text/plain; charset=utf-8",
+}
+
+# Binary asset extensions returned base64-encoded (API Gateway binary support).
+_BINARY_EXT = {".ico", ".png", ".jpg", ".jpeg", ".webp", ".woff", ".woff2"}
+
+# Fallback index used when no built bundle is present (e.g. before build).
+_INDEX_FALLBACK = "<!doctype html><title>AWS-FinOps-Scheduler</title>"
+
+
+def _content_type_for(path: str) -> str:
+    """Return the response content type for a static asset path."""
+    _, ext = os.path.splitext(path)
+    return _CONTENT_TYPES.get(ext.lower(), "application/octet-stream")
+
+
+def _safe_static_path(request_path: str) -> Optional[str]:
+    """Resolve a request path to a file inside ``static/`` (or ``None``).
+
+    Prevents path traversal: the resolved real path must stay within
+    ``_STATIC_DIR`` and point at an existing file.
     """
+    relative = request_path.lstrip("/")
+    if not relative:
+        return None
+    candidate = os.path.realpath(os.path.join(_STATIC_DIR, relative))
+    static_root = os.path.realpath(_STATIC_DIR)
+    if candidate != static_root and not candidate.startswith(static_root + os.sep):
+        return None  # attempted traversal outside static/
+    if os.path.isfile(candidate):
+        return candidate
+    return None
+
+
+def _read_index() -> str:
+    """Return the built SPA ``index.html`` contents, or a small fallback."""
+    index_path = os.path.join(_STATIC_DIR, "index.html")
+    try:
+        with open(index_path, "r", encoding="utf-8") as handle:
+            return handle.read()
+    except OSError:
+        return _INDEX_FALLBACK
+
+
+def serve_spa(event: dict, context: Any = None) -> dict:
+    """Serve a bundled static asset or fall back to ``index.html`` (Req 10.3, 10.4).
+
+    - A request path that matches a bundled asset under ``static/`` returns that
+      asset with its content type (Req 10.4). Binary assets are base64-encoded.
+    - Any other non-``/api/`` path returns the SPA ``index.html`` with an HTML
+      content type so client-side routing works (Req 10.3).
+    """
+    _, path = _extract_method_and_path(event)
+
+    asset_path = _safe_static_path(path)
+    if asset_path is not None:
+        _, ext = os.path.splitext(asset_path)
+        content_type = _content_type_for(asset_path)
+        if ext.lower() in _BINARY_EXT:
+            with open(asset_path, "rb") as handle:
+                encoded = base64.b64encode(handle.read()).decode("ascii")
+            return {
+                "statusCode": 200,
+                "headers": {"Content-Type": content_type},
+                "body": encoded,
+                "isBase64Encoded": True,
+            }
+        with open(asset_path, "r", encoding="utf-8") as handle:
+            return {
+                "statusCode": 200,
+                "headers": {"Content-Type": content_type},
+                "body": handle.read(),
+            }
+
+    # SPA fallback: serve index.html for client-side routes (Req 10.3).
     return {
         "statusCode": 200,
-        "headers": {"Content-Type": "text/html"},
-        "body": "<!doctype html><title>AWS-FinOps-Scheduler</title>",
+        "headers": {"Content-Type": "text/html; charset=utf-8"},
+        "body": _read_index(),
     }
