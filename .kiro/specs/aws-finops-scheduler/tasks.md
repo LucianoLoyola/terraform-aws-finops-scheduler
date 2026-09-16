@@ -293,55 +293,55 @@ All test sub-tasks are marked optional (`*`). Unit tests are written but, per th
     - ScheduleBuilder preset/custom toggling, exception management, produced payload shape; client JWT attachment, 401 → login, password-reset flow
     - _Requirements: 1.2, 1.3, 1.5, 7.6, 8.2_
 
-- [ ] 12. Terraform core module and version pinning
-  - [ ] 12.1 Implement versions.tf and variables.tf
+- [x] 12. Terraform core module and version pinning
+  - [x] 12.1 Implement versions.tf and variables.tf
     - Add root `versions.tf` (`required_version = ">= 1.16, < 2.0"`, `aws` + `random` pinned min-inclusive/max-exclusive) and `variables.tf` (`vpc_id`, `subnet_ids` with 1–6 validation, `history_ttl_days` 1–365 default 90, `enable_bastion_access` bool default false, `domain`, `hosted_zone`)
     - _Requirements: 6.5, 6.6, 12.7, 12.8, 13.1, 13.5, 14.1, 14.2, 14.3, 14.4_
 
-  - [ ] 12.2 Implement data.tf (DynamoDB tables)
+  - [x] 12.2 Implement data.tf (DynamoDB tables)
     - Add `data.tf`: 3 on-demand tables (`rules`, `history`, `config`), TTL enabled on `history.ttl`, recency GSI on `history`
     - _Requirements: 6.3, 11.1, 11.2_
 
-  - [ ] 12.3 Implement compute.tf (Lambda + least-privilege IAM)
+  - [x] 12.3 Implement compute.tf (Lambda + least-privilege IAM)
     - Add `compute.tf`: Lambda packaging backend + SPA, IAM role granting EC2 Describe/Start/Stop, DynamoDB item actions per-table + history GSI, Scheduler CRUD (scoped to group), SecretsManager Get/Put on the secret ARN, and CloudWatch Logs
     - _Requirements: 11.1_
 
-  - [ ] 12.4 Implement secrets.tf (Auth_Secret + bootstrap + resource policy)
+  - [x] 12.4 Implement secrets.tf (Auth_Secret + bootstrap + resource policy)
     - Add `secrets.tf`: `random_password` + `random_bytes`, secret with `must_reset=true`, resource policy Allow-only the Lambda role (exactly 1 principal) + explicit Deny for all others
     - _Requirements: 8.1, 9.1, 9.2, 9.4_
 
-  - [ ] 12.5 Implement scheduler.tf (EventBridge Scheduler group/permissions) and main.tf/outputs.tf wiring
+  - [x] 12.5 Implement scheduler.tf (EventBridge Scheduler group/permissions) and main.tf/outputs.tf wiring
     - Add `scheduler.tf` (scheduler group + permissions) and `main.tf`/`outputs.tf` wiring locals and outputs (api url, custom domain, secret ARN, scheduler group, bastion id)
     - _Requirements: 2.1_
 
-  - [ ]* 12.6 Add fmt/validate/tflint and plan-assertion checks for core resources
+  - [x]* 12.6 Add fmt/validate/tflint and plan-assertion checks for core resources
     - `terraform fmt -check`, `terraform validate`, `tflint`; plan assertions: 3 tables + TTL on `history.ttl` + default 90, `history_ttl_days` 1–365 validation, single Allow + explicit Deny on the secret policy, missing provider constraint fails init
     - _Requirements: 6.3, 6.5, 6.6, 9.1, 9.2, 9.4, 11.1, 11.2, 14.4_
 
-- [ ] 13. Terragrunt scaffold and examples
-  - [ ] 13.1 Implement the Terragrunt scaffold and complete example
+- [x] 13. Terragrunt scaffold and examples
+  - [x] 13.1 Implement the Terragrunt scaffold and complete example
     - Add `.boilerplate/boilerplate.yml`, `.boilerplate/terragrunt.hcl`, root `terragrunt.hcl`, and `examples/complete/terragrunt.hcl` referencing the module with all required inputs
     - _Requirements: 14.5, 14.6, 14.7, 14.8_
 
-  - [ ]* 13.2 Add scaffold + example validation checks
+  - [x]* 13.2 Add scaffold + example validation checks
     - Assert `terragrunt scaffold` runs without error and `terraform validate` passes for `examples/complete`
     - _Requirements: 14.5, 14.6, 14.7_
 
-- [ ] 14. Terraform private network exposure
-  - [ ] 14.1 Implement network.tf
+- [x] 14. Terraform private network exposure
+  - [x] 14.1 Implement network.tf
     - Add `network.tf`: VPC Interface Endpoint for `execute-api` (+SG 443 from internal CIDR), API Gateway REST PRIVATE with resource policy Allow-only-`aws:SourceVpce` + explicit Deny, regional ACM cert, private custom domain + domain name access association to the VPCE, Route53 private hosted zone alias `finops-scheduler.<domain>`
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6_
 
-  - [ ]* 14.2 Add validate/plan assertions for network resources
+  - [x]* 14.2 Add validate/plan assertions for network resources
     - Assert PRIVATE endpoint config, VPCE for execute-api, Allow-only/Deny resource policy, custom domain + Route53 + ACM + access association, and `vpc_id`/`subnet_ids` validation
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.8_
 
-- [ ] 15. Terraform optional bastion
-  - [ ] 15.1 Implement bastion.tf
+- [x] 15. Terraform optional bastion
+  - [x] 15.1 Implement bastion.tf
     - Add `bastion.tf` with `count = enable_bastion_access ? 1 : 0`: t4g.nano AL2023 arm64, no public IP, private subnet, instance profile for SSM Session Manager, SG egress 443 to the VPCE
     - _Requirements: 13.2, 13.3, 13.4_
 
-  - [ ]* 15.2 Add plan assertions for bastion flag on/off
+  - [x]* 15.2 Add plan assertions for bastion flag on/off
     - Assert bastion resources exist when `enable_bastion_access=true` and none when `false`; non-boolean fails validation
     - _Requirements: 13.2, 13.3, 13.4, 13.5_
 
