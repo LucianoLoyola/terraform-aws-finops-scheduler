@@ -1,0 +1,36 @@
+name: Release
+
+# On merge to main, derive a semantic version from the conventional-commit
+# history, create a `vX.Y.Z` git tag, and publish a GitHub Release (Req 15.4,
+# 15.5, 15.6). The public Terraform Registry indexes the module from these
+# semver GitHub Releases (repo named terraform-aws-finops-scheduler). If the
+# release publication fails, the job fails and reports a failing status
+# (Req 15.6).
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: Semantic version + GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      # release-please maintains a release PR from conventional commits; when
+      # that PR is merged it creates the vX.Y.Z tag and the GitHub Release that
+      # the Terraform Registry indexes.
+      - name: Run release-please
+        uses: googleapis/release-please-action@v5.0.0
+        with:
+          release-type: simple
+          package-name: terraform-aws-finops-scheduler
+          # Tag format vX.Y.Z as required by the Terraform Registry (Req 15.4).
+          include-v-in-tag: true

@@ -1,0 +1,83 @@
+name: PR Checks
+
+# Pull-request gate for merges into main (Req 15.1, 15.2, 15.3, 15.7).
+#
+# Blocking checks: terraform fmt -check, terraform validate, tflint, and a build
+# of the Compute_Lambda deployment package (frontend build + Python package).
+# Unit tests are intentionally NOT part of this gate (Req 15.7) — they run
+# separately and do not block merges.
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Pinned tool versions (kept current; see module versions.tf / frontend package.json).
+env:
+  TERRAFORM_VERSION: "1.16.2"
+  TFLINT_VERSION: "v0.64.0"
+  NODE_VERSION: "20"
+  PYTHON_VERSION: "3.13"
+
+concurrency:
+  group: pr-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  terraform:
+    name: Terraform fmt / validate / tflint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4.0.1
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+
+      - name: terraform fmt (check)
+        run: terraform fmt -check -recursive
+
+      - name: terraform init (no backend)
+        run: terraform init -backend=false -input=false
+
+      - name: terraform validate
+        run: terraform validate -no-color
+
+      - name: Setup tflint
+        uses: terraform-linters/setup-tflint@v6.3.1
+        with:
+          tflint_version: ${{ env.TFLINT_VERSION }}
+
+      - name: tflint
+        run: |
+          tflint --init
+          tflint --no-color
+
+  build-package:
+    name: Build Lambda deployment package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@v7.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Setup Python
+        uses: actions/setup-python@v7.0.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Build deployment package (frontend + backend zip)
+        run: |
+          chmod +x scripts/build.sh
+          scripts/build.sh
+
+      - name: Verify package artifact exists
+        run: test -f .build/lambda.zip
