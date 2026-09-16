@@ -23,3 +23,6 @@ backend/static/index.html
 # Build artifacts
 *.zip
 .build/
+
+# Kiro spec artifacts (kept locally, not published)
+.kiro/
