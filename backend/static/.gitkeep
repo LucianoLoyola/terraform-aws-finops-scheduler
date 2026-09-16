@@ -1,2 +1,0 @@
-# The built React SPA bundle is copied here by scripts/build.sh (Task 17.1) and
-# served by router.serve_spa. Kept in version control as an empty placeholder.

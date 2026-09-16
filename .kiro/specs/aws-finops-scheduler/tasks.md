@@ -272,24 +272,24 @@ All test sub-tasks are marked optional (`*`). Unit tests are written but, per th
 - [x] 10. Checkpoint - scheduling engine and executor
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 11. Frontend SPA (React + Vite + TypeScript) and supporting endpoints
-  - [ ] 11.1 Implement the list endpoints consumed by the UI
+- [x] 11. Frontend SPA (React + Vite + TypeScript) and supporting endpoints
+  - [x] 11.1 Implement the list endpoints consumed by the UI
     - Wire `GET /api/instances` (list EC2 instances via ec2_service) and `GET /api/history` (most-recent-first) in `router.py`
     - _Requirements: 6.4, 6.7_
 
-  - [ ] 11.2 Scaffold the Vite + TS SPA and API client
+  - [x] 11.2 Scaffold the Vite + TS SPA and API client
     - Initialize `frontend/` (Vite + React + TS + component library) and `frontend/src/api/client.ts` attaching `Authorization: Bearer <jwt>`, handling 401 → login and the password-reset flow
     - _Requirements: 7.5, 7.6, 8.2_
 
-  - [ ] 11.3 Implement Login, Instances, Rules, and History pages
+  - [x] 11.3 Implement Login, Instances, Rules, and History pages
     - Build the four pages wired to the API client (login/token storage, instance list + manual start/stop, rule list/edit/delete, history view)
     - _Requirements: 1.1, 1.6, 1.7, 4.1, 4.2, 6.4_
 
-  - [ ] 11.4 Implement the ScheduleBuilder component
+  - [x] 11.4 Implement the ScheduleBuilder component
     - Build the visual rule builder: preset selector (everyday / weekdays L–V / specific weekdays / specific days of month), time + IANA timezone pickers, custom-cron mode, and exception-date management, producing the rule payload shape
     - _Requirements: 1.2, 1.3, 1.4, 1.5_
 
-  - [ ]* 11.5 Write Vitest/RTL tests for ScheduleBuilder and api/client
+  - [x]* 11.5 Write Vitest/RTL tests for ScheduleBuilder and api/client
     - ScheduleBuilder preset/custom toggling, exception management, produced payload shape; client JWT attachment, 401 → login, password-reset flow
     - _Requirements: 1.2, 1.3, 1.5, 7.6, 8.2_
 
