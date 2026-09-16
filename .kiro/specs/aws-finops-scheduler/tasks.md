@@ -345,12 +345,12 @@ All test sub-tasks are marked optional (`*`). Unit tests are written but, per th
     - Assert bastion resources exist when `enable_bastion_access=true` and none when `false`; non-boolean fails validation
     - _Requirements: 13.2, 13.3, 13.4, 13.5_
 
-- [ ] 16. CI/CD workflows
-  - [ ] 16.1 Implement the PR gate workflow
+- [x] 16. CI/CD workflows
+  - [x] 16.1 Implement the PR gate workflow
     - Add `.github/workflows/pr-checks.yml` (PR → main): `terraform fmt -check`, `terraform validate`, `tflint`, and Lambda deployment-package build as required blocking checks; unit tests intentionally excluded from the gate
     - _Requirements: 15.1, 15.2, 15.3, 15.7_
 
-  - [ ] 16.2 Implement the release workflow
+  - [x] 16.2 Implement the release workflow
     - Add `.github/workflows/release.yml` (push to main): derive semantic version → create `vX.Y.Z` tag → create GitHub Release so the public registry indexes `terraform-aws-finops-scheduler`; report a failing status if publication fails
     - _Requirements: 15.4, 15.5, 15.6_
 
