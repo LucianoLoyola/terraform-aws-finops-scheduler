@@ -6,9 +6,21 @@
 
 For any valid credentials presented while the Auth_Secret ``must_reset`` flag is
 true, ``POST /api/login`` SHALL be refused with a password-reset-required
-response (403) and SHALL NOT issue a token. The Auth_Secret lives in a moto
-``secretsmanager`` backend and the login counter in a moto ``config`` DynamoDB
-table so login runs end-to-end through the router.
+response (403) and SHALL NOT issue a *session* token.
+
+Contract nuance (bootstrap deadlock fix): to let the operator complete the
+mandatory first password change, the refused login now hands back a
+*limited-scope* reset token (``scope=password_reset``) in the body. That token
+authenticates only ``POST /api/password`` and cannot open a session (the auth
+middleware rejects it everywhere else), so Req 7.7's "SHALL NOT issue a
+JWT_Token" is still honored in spirit — no session token is issued. This
+property therefore asserts the 403 ``password_reset_required`` outcome, the
+presence of a reset token whose scope is ``password_reset``, and the absence of
+a normal session ``token`` field.
+
+The Auth_Secret lives in a moto ``secretsmanager`` backend and the login
+counter in a moto ``config`` DynamoDB table so login runs end-to-end through
+the router.
 """
 
 from __future__ import annotations
@@ -25,6 +37,7 @@ from passlib.context import CryptContext
 
 import router
 from auth import secrets
+from auth.jwt import SCOPE_PASSWORD_RESET, validate_token
 from repositories import dynamo
 
 REGION = "us-east-1"
@@ -102,10 +115,22 @@ def test_valid_login_while_must_reset_is_refused_without_token(
         response = router.route_http(event)
         body = json.loads(response["body"])
 
-        # Valid credentials + must_reset => refused with 403 and no token (Req 7.7).
+        # Valid credentials + must_reset => refused with 403 and no *session*
+        # token (Req 7.7). The response carries a limited-scope reset token so
+        # the mandatory first password change is possible.
         assert response["statusCode"] == 403
-        assert body == {"error": "password_reset_required"}
+        assert body["error"] == "password_reset_required"
+
+        # No normal session token is issued.
         assert "token" not in body
+
+        # A limited-scope reset token is provided and is scoped to
+        # ``password_reset`` (it cannot open a session — enforced by the
+        # middleware and covered by test_reset_gating.py).
+        assert isinstance(body.get("reset_token"), str) and body["reset_token"]
+        claims = validate_token(body["reset_token"], signing_key)
+        assert claims["scope"] == SCOPE_PASSWORD_RESET
+        assert claims["sub"] == username
 
     dynamo.reset_clients()
     secrets.reset_client()

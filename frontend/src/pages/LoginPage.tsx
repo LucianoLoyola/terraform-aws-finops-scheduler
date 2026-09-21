@@ -16,6 +16,7 @@ export default function LoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [resetToken, setResetToken] = useState("");
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
@@ -27,18 +28,26 @@ export default function LoginPage() {
     setBusy(true);
     try {
       const res = await login(username, password);
-      setToken(res.token);
-      navigate("/instances", { replace: true });
+      // A required password reset: the backend refused a session but handed
+      // back a limited-scope reset token. Switch to the reset form and keep the
+      // token to authenticate the password change.
+      if (res.reset_required) {
+        setResetToken(res.reset_token ?? "");
+        setMode("reset");
+        setInfo("You must set a new password before continuing.");
+        return;
+      }
+      if (res.token) {
+        setToken(res.token);
+        navigate("/instances", { replace: true });
+      } else {
+        setError("Login failed. Please try again.");
+      }
     } catch (err) {
       if (err instanceof ApiError) {
         switch (err.code) {
           case "invalid_credentials":
             setError("Invalid username or password.");
-            break;
-          case "password_reset_required":
-            // Server requires a password change before issuing a token.
-            setMode("reset");
-            setInfo("You must set a new password before continuing.");
             break;
           case "too_many_attempts": {
             const retry = Number(err.body.retry_after) || 0;
@@ -62,20 +71,21 @@ export default function LoginPage() {
   }
 
   // Password-reset flow. The backend allows POST /api/password while
-  // must_reset is set, but only within an authenticated context — which for the
-  // reset case means we must first obtain a token. Since login is refused while
-  // must_reset is true, the change is performed after re-authenticating with
-  // the same credentials once the token seam allows it; here we submit the new
-  // password and, on success, guide the user back to a normal login.
+  // must_reset is set, but only within an authenticated context. Login refused
+  // for a required reset returns a limited-scope reset token (scope
+  // password_reset) which we captured above; we present it on the change call.
+  // On success the backend clears must_reset, so we return the operator to the
+  // normal login to sign in with the new password.
   async function handleReset(e: FormEvent) {
     e.preventDefault();
     setError("");
     setInfo("");
     setBusy(true);
     try {
-      await changePassword(newPassword);
+      await changePassword(newPassword, resetToken || undefined);
       setInfo("Password changed. Please log in with your new password.");
       setMode("login");
+      setResetToken("");
       setPassword("");
       setNewPassword("");
     } catch (err) {

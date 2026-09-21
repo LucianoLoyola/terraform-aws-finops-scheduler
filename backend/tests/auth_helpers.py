@@ -18,7 +18,7 @@ from typing import Any, Optional
 import boto3
 
 from auth import secrets
-from auth.jwt import issue_token
+from auth.jwt import SCOPE_SESSION, issue_token
 
 REGION = "us-east-1"
 
@@ -56,17 +56,28 @@ def create_auth_secret(
 
 
 def bearer_token(
-    *, subject: str = DEFAULT_USERNAME, signing_key: str = DEFAULT_SIGNING_KEY
+    *,
+    subject: str = DEFAULT_USERNAME,
+    signing_key: str = DEFAULT_SIGNING_KEY,
+    scope: str = SCOPE_SESSION,
 ) -> str:
-    """Mint a valid HS256 token for ``subject`` signed with ``signing_key``."""
-    return issue_token(subject, signing_key)
+    """Mint a valid HS256 token for ``subject`` signed with ``signing_key``.
+
+    ``scope`` defaults to a normal session token; pass
+    ``scope=SCOPE_PASSWORD_RESET`` to mint a limited-scope reset token.
+    """
+    return issue_token(subject, signing_key, scope=scope)
 
 
 def auth_headers(
-    *, subject: str = DEFAULT_USERNAME, signing_key: str = DEFAULT_SIGNING_KEY
+    *,
+    subject: str = DEFAULT_USERNAME,
+    signing_key: str = DEFAULT_SIGNING_KEY,
+    scope: str = SCOPE_SESSION,
 ) -> dict[str, str]:
     """Return request headers carrying a valid ``Authorization: Bearer`` token."""
-    return {"Authorization": f"Bearer {bearer_token(subject=subject, signing_key=signing_key)}"}
+    token = bearer_token(subject=subject, signing_key=signing_key, scope=scope)
+    return {"Authorization": f"Bearer {token}"}
 
 
 def authorized_event(
@@ -76,15 +87,17 @@ def authorized_event(
     body: Optional[Any] = None,
     subject: str = DEFAULT_USERNAME,
     signing_key: str = DEFAULT_SIGNING_KEY,
+    scope: str = SCOPE_SESSION,
 ) -> dict[str, Any]:
     """Build an API-Gateway-shaped event with a valid bearer token.
 
     ``body`` is JSON-encoded when it is a dict/list; strings are passed through.
+    ``scope`` selects the token scope (session by default).
     """
     event: dict[str, Any] = {
         "httpMethod": method,
         "path": path,
-        "headers": auth_headers(subject=subject, signing_key=signing_key),
+        "headers": auth_headers(subject=subject, signing_key=signing_key, scope=scope),
     }
     if body is not None:
         event["body"] = body if isinstance(body, str) else json.dumps(body)

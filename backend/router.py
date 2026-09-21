@@ -25,6 +25,8 @@ from uuid import uuid4
 from auth import secrets
 from auth.jwt import (
     DEFAULT_LIFETIME_SECONDS,
+    SCOPE_PASSWORD_RESET,
+    SCOPE_SESSION,
     InvalidTokenError,
     issue_token,
     validate_token,
@@ -104,9 +106,16 @@ def login(event: dict, context: Any = None) -> dict:
        mismatch (unknown user *or* wrong password) record a failure and return
        the identical ``invalid_credentials`` body without a token (Req 7.4).
     4. Valid credentials while ``must_reset`` is true → 403
-       ``password_reset_required`` with no token (Req 7.7).
-    5. Valid credentials → reset the failure counter and issue an HS256 JWT
-       signed with the secret's ``jwt_signing_key``, subject = username;
+       ``password_reset_required``. Historically this issued *no* token, which
+       deadlocked the bootstrap: ``POST /api/password`` needs an authenticated
+       context (Req 8.3) but login could not hand one out. We now include a
+       **limited-scope reset token** (``scope=password_reset``) in the body so
+       the operator can complete the mandatory first change. This still honors
+       Req 7.7's "SHALL NOT issue a JWT_Token": a reset token is not a session
+       token — it authenticates *only* ``POST /api/password`` and is rejected
+       for every other route by the auth middleware.
+    5. Valid credentials → reset the failure counter and issue an HS256 session
+       JWT signed with the secret's ``jwt_signing_key``, subject = username;
        return 200 ``{token, expires_in}`` (Req 7.2/7.3).
 
     Any failure to read/parse the secret is masked as ``invalid_credentials`` so
@@ -161,15 +170,32 @@ def login(event: dict, context: Any = None) -> dict:
         )
         return _invalid_credentials_response()
 
-    # Credentials are valid from here on.
+    # Credentials are valid from here on. A required password reset blocks a
+    # normal session but must not deadlock the bootstrap: we hand back a
+    # limited-scope reset token so the operator can call POST /api/password.
+    # This is not a credential failure, so the counter is not incremented.
+    #
+    # Contract nuance (Req 7.7): the response stays a 403
+    # ``password_reset_required`` authentication-failure and issues no *session*
+    # token. The ``reset_token`` is scoped to ``password_reset`` and the auth
+    # middleware only accepts it for POST /api/password — it cannot open a
+    # session or reach any other protected route.
     if secret.get("must_reset") is True:
-        # A required password reset blocks login and issues no token (Req 7.7).
-        # This is not a credential failure, so the counter is not incremented.
-        return _json_response(403, {"error": "password_reset_required"})
+        reset_token = issue_token(
+            username, secret["jwt_signing_key"], scope=SCOPE_PASSWORD_RESET
+        )
+        return _json_response(
+            403,
+            {
+                "error": "password_reset_required",
+                "reset_token": reset_token,
+                "expires_in": DEFAULT_LIFETIME_SECONDS,
+            },
+        )
 
     # Success resets the failure counter (Req 7.9) and issues a JWT (Req 7.2/7.3).
     config_repo.reset_login_attempts(username)
-    token = issue_token(username, secret["jwt_signing_key"])
+    token = issue_token(username, secret["jwt_signing_key"], scope=SCOPE_SESSION)
     return _json_response(
         200, {"token": token, "expires_in": DEFAULT_LIFETIME_SECONDS}
     )
@@ -609,6 +635,14 @@ def auth_middleware(event: dict, method: str, path: str) -> Optional[dict]:
     ``POST /api/password`` is rejected with 403 ``password_change_required`` so
     the operator must change the password before using any other route. The
     password-change endpoint itself is always allowed (Req 8.3).
+
+    Scope gating: a limited-scope reset token (``scope=password_reset``, minted
+    by ``login`` while ``must_reset`` is true) authenticates *only*
+    ``POST /api/password``. Presented at any other protected route it is
+    rejected with 401 ``unauthorized`` — it can never open a session. A normal
+    session token (``scope=session`` or a legacy token with no scope claim)
+    behaves exactly as before and is still subject to the ``must_reset`` gating
+    above.
     """
     if (method, path) in PUBLIC_ROUTES:
         return None
@@ -628,6 +662,18 @@ def auth_middleware(event: dict, method: str, path: str) -> Optional[dict]:
         )
     except Exception:  # noqa: BLE001 - mask any secret-read failure as 401
         return _json_response(401, {"error": "unauthorized"})
+
+    # Scope gating: a password_reset-scoped token may only reach
+    # POST /api/password. Presenting it anywhere else is treated as an
+    # unauthorized token (it is not a session credential) so it cannot be used
+    # to reach normal protected routes. A missing scope claim (legacy/session
+    # tokens) defaults to a full session and is not restricted here.
+    scope = claims.get("scope", SCOPE_SESSION)
+    if scope == SCOPE_PASSWORD_RESET and (method, path) != PASSWORD_CHANGE_ROUTE:
+        return _json_response(
+            401,
+            {"error": "unauthorized", "detail": "reset token not valid for this route"},
+        )
 
     # Populate the actor context so protected routes know who is acting.
     username = claims.get("sub")

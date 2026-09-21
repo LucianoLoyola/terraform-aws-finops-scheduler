@@ -100,33 +100,34 @@ describe("api/client", () => {
     vi.unstubAllGlobals();
   });
 
-  it("surfaces password_reset_required as a structured ApiError", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(
-        jsonResponse(403, { error: "password_reset_required" }),
-      );
+  it("resolves password_reset_required into a reset token instead of throwing", async () => {
+    // The backend refuses a session (403) but hands back a limited-scope reset
+    // token. login() surfaces this as a resolved LoginResponse with
+    // reset_required=true rather than throwing, so the caller can drive the
+    // mandatory first password change.
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse(403, {
+        error: "password_reset_required",
+        reset_token: "reset-jwt-1",
+        expires_in: 900,
+      }),
+    );
     vi.stubGlobal("fetch", fetchMock);
 
-    try {
-      await login("ops", "secret");
-      throw new Error("expected login to reject");
-    } catch (err) {
-      expect(err).toBeInstanceOf(ApiError);
-      const apiErr = err as ApiError;
-      expect(apiErr.status).toBe(403);
-      expect(apiErr.code).toBe("password_reset_required");
-    }
-    // No token should be persisted on a refused login.
+    const res = await login("ops", "secret");
+    expect(res.reset_required).toBe(true);
+    expect(res.reset_token).toBe("reset-jwt-1");
+    expect(res.token).toBeUndefined();
+
+    // No session token is persisted on a refused login.
     expect(getToken()).toBeNull();
 
     vi.unstubAllGlobals();
   });
 
-  it("completes the password change flow after reset is required", async () => {
-    // Simulate the reset flow: a token is present (obtained via the reset seam)
-    // and the password change succeeds, clearing the reset requirement.
-    setToken("jwt-reset");
+  it("completes the password change flow using the reset token", async () => {
+    // The reset flow presents the limited-scope reset token (not a stored
+    // session token) as the bearer credential on the change call.
     const fetchMock = vi
       .fn()
       .mockResolvedValue(
@@ -134,17 +135,34 @@ describe("api/client", () => {
       );
     vi.stubGlobal("fetch", fetchMock);
 
-    const res = await changePassword("MyN3wPassword!!");
+    const res = await changePassword("MyN3wPassword!!", "reset-jwt-1");
     expect(res.status).toBe("password_changed");
 
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("/api/password");
     expect(init.method).toBe("POST");
     const headers = init.headers as Record<string, string>;
-    expect(headers.Authorization).toBe("Bearer jwt-reset");
+    expect(headers.Authorization).toBe("Bearer reset-jwt-1");
     expect(JSON.parse(init.body as string)).toEqual({
       new_password: "MyN3wPassword!!",
     });
+
+    vi.unstubAllGlobals();
+  });
+
+  it("does not redirect on a 401 during the reset flow", async () => {
+    // A rejected reset attempt (401) must not clear state or navigate away:
+    // the login page owns its own error handling during reset.
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(jsonResponse(401, { error: "unauthorized" }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      changePassword("MyN3wPassword!!", "reset-jwt-1"),
+    ).rejects.toBeInstanceOf(ApiError);
+    // No global redirect fired.
+    expect(assignMock).not.toHaveBeenCalled();
 
     vi.unstubAllGlobals();
   });
