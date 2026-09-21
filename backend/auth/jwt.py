@@ -30,6 +30,9 @@ __all__ = [
     "MIN_LIFETIME_SECONDS",
     "MAX_LIFETIME_SECONDS",
     "DEFAULT_LIFETIME_SECONDS",
+    "SCOPE_SESSION",
+    "SCOPE_PASSWORD_RESET",
+    "DEFAULT_SCOPE",
     "JWTError",
     "InvalidTokenError",
     "ExpiredTokenError",
@@ -44,6 +47,15 @@ ALGORITHM = "HS256"
 MIN_LIFETIME_SECONDS = 5 * 60  # 5 minutes
 MAX_LIFETIME_SECONDS = 60 * 60  # 60 minutes
 DEFAULT_LIFETIME_SECONDS = 15 * 60  # 15 minutes
+
+# Token scopes. A ``session`` token is the normal, full-access JWT issued on a
+# successful login. A ``password_reset`` token is a limited-scope token issued
+# alongside the ``password_reset_required`` login response (Req 7.7): it lets
+# the operator break the bootstrap deadlock by authenticating *only* the
+# ``POST /api/password`` endpoint and nothing else (see router.auth_middleware).
+SCOPE_SESSION = "session"
+SCOPE_PASSWORD_RESET = "password_reset"
+DEFAULT_SCOPE = SCOPE_SESSION
 
 
 class JWTError(Exception):
@@ -96,6 +108,7 @@ def issue_token(
     lifetime: Union[int, _dt.timedelta, None] = None,
     *,
     now: Union[_dt.datetime, None] = None,
+    scope: str = DEFAULT_SCOPE,
 ) -> str:
     """Issue an HS256-signed JWT for ``subject``.
 
@@ -104,6 +117,13 @@ def issue_token(
     minutes and must resolve to a value within the 5–60 minute bounds
     (Req 7.3). The ``sub`` claim carries the username/subject (Req 7.2).
 
+    A ``scope`` claim records what the token is allowed to do. It defaults to
+    :data:`SCOPE_SESSION` (a normal, full-access session token), so existing
+    callers keep their exact previous behaviour. Passing
+    ``scope=SCOPE_PASSWORD_RESET`` mints a limited-scope reset token that the
+    auth middleware only accepts for ``POST /api/password`` (used to break the
+    ``must_reset`` bootstrap deadlock — see design.md → "must_reset Bootstrap").
+
     Args:
         subject: The token subject (the authenticated username).
         signing_key: The HS256 signing key from the Auth_Secret.
@@ -111,6 +131,8 @@ def issue_token(
             Defaults to 15 minutes.
         now: Optional issuance time (for testing/determinism); defaults to the
             current UTC time.
+        scope: Optional token scope claim. Defaults to ``"session"``; the other
+            recognized value is ``"password_reset"``.
 
     Returns:
         The encoded JWT as a compact string.
@@ -138,6 +160,7 @@ def issue_token(
         "sub": subject,
         "iat": int(issued_at.timestamp()),
         "exp": int(expires_at.timestamp()),
+        "scope": scope,
     }
 
     return _pyjwt.encode(payload, signing_key, algorithm=ALGORITHM)
@@ -156,7 +179,10 @@ def validate_token(token: str, signing_key: str) -> dict[str, Any]:
         signing_key: The HS256 signing key from the Auth_Secret.
 
     Returns:
-        The decoded token payload (claims) on success.
+        The decoded token payload (claims) on success. The payload includes the
+        ``scope`` claim when the token carries one; tokens minted before scopes
+        existed (or without an explicit scope) simply omit it, and callers
+        should treat a missing scope as :data:`SCOPE_SESSION`.
 
     Raises:
         ExpiredTokenError: if the token's ``exp`` is in the past.

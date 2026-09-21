@@ -27,6 +27,7 @@ from passlib.context import CryptContext
 
 import router
 from auth import secrets
+from auth.jwt import SCOPE_PASSWORD_RESET
 from repositories import dynamo
 from tests.auth_helpers import (
     DEFAULT_SIGNING_KEY,
@@ -104,6 +105,67 @@ def test_password_endpoint_proceeds_while_must_reset(new_password: str) -> None:
         body = json.loads(response["body"])
 
         # The sole protected endpoint allowed while must_reset (Req 8.2, 8.3).
+        assert response["statusCode"] == 200
+        assert body == {"status": "password_changed"}
+
+    dynamo.reset_clients()
+    secrets.reset_client()
+
+
+# --- Scope gating for the limited-scope reset token -------------------------
+# The reset token minted by login while must_reset is true carries
+# scope=password_reset. It must authenticate POST /api/password (so the
+# bootstrap deadlock is broken) but be rejected everywhere else so it can never
+# open a session.
+
+
+@settings(max_examples=100, deadline=None)
+@given(route=st.sampled_from(_OTHER_PROTECTED_ROUTES))
+def test_reset_scoped_token_is_rejected_on_other_routes(route) -> None:
+    method, path = route
+    with mock_aws():
+        dynamo.reset_clients()
+        create_auth_secret(must_reset=True)
+
+        event = authorized_event(method, path, body={}, scope=SCOPE_PASSWORD_RESET)
+        response = router.route_http(event)
+        body = json.loads(response["body"])
+
+        # A reset-scoped token cannot reach any route but POST /api/password.
+        assert response["statusCode"] == 401
+        assert body["error"] == "unauthorized"
+
+    dynamo.reset_clients()
+    secrets.reset_client()
+
+
+@settings(max_examples=100, deadline=None)
+@given(
+    new_password=st.text(
+        alphabet=st.characters(min_codepoint=33, max_codepoint=126),
+        min_size=12,
+        max_size=40,
+    ).filter(
+        lambda s: any(c.isalpha() for c in s) and any(c.isdigit() for c in s)
+    )
+)
+def test_reset_scoped_token_completes_password_change(new_password: str) -> None:
+    with mock_aws():
+        dynamo.reset_clients()
+        create_auth_secret(must_reset=True)
+
+        event = authorized_event(
+            "POST",
+            "/api/password",
+            body={"new_password": new_password},
+            signing_key=DEFAULT_SIGNING_KEY,
+            scope=SCOPE_PASSWORD_RESET,
+        )
+        response = router.route_http(event)
+        body = json.loads(response["body"])
+
+        # The reset-scoped token breaks the deadlock: it authenticates the
+        # mandatory first password change (Req 8.3, 8.4, 8.5).
         assert response["statusCode"] == 200
         assert body == {"status": "password_changed"}
 

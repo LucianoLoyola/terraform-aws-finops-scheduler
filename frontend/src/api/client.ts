@@ -87,9 +87,18 @@ export interface HistoryEvent {
   rule_id?: string;
 }
 
+// A successful login returns a session token. A login refused because the
+// operator must first change their password (must_reset) returns a
+// limited-scope reset token instead, carried on `reset_token`. Exactly one of
+// `token` / `reset_token` is present.
 export interface LoginResponse {
-  token: string;
+  token?: string;
   expires_in: number;
+  // Present (with token absent) when the backend requires a password reset:
+  // { error: "password_reset_required", reset_token, expires_in }.
+  reset_token?: string;
+  reset_required?: boolean;
+  error?: string;
 }
 
 export interface CreateRuleResponse {
@@ -167,17 +176,31 @@ interface RequestOptions {
   body?: unknown;
   // Login is the only unauthenticated call.
   auth?: boolean;
+  // Explicit bearer token to use for this call, overriding the stored session
+  // token. Used by the password-reset flow to present the limited-scope reset
+  // token minted by login.
+  token?: string;
+  // When true, a 401 does not clear the stored token or trigger the global
+  // redirect-to-login. Used during the reset flow, which runs on the login
+  // page and manages its own error state.
+  suppressAuthRedirect?: boolean;
 }
 
 async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
-  const { method = "GET", body, auth = true } = opts;
+  const {
+    method = "GET",
+    body,
+    auth = true,
+    token: explicitToken,
+    suppressAuthRedirect = false,
+  } = opts;
 
   const headers: Record<string, string> = {};
   if (body !== undefined) {
     headers["Content-Type"] = "application/json";
   }
   if (auth) {
-    const token = getToken();
+    const token = explicitToken ?? getToken();
     if (token) {
       headers["Authorization"] = `Bearer ${token}`;
     }
@@ -189,11 +212,15 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
-  // A 401 means the session is invalid/expired: drop the token and bounce to
-  // login. We still throw so callers can stop their own flow.
+  // A 401 normally means the session is invalid/expired: drop the token and
+  // bounce to login. During the reset flow (suppressAuthRedirect) we skip both
+  // so a rejected reset attempt does not wipe state or navigate away; the
+  // caller handles the error. We still throw so callers can stop their flow.
   if (res.status === 401) {
-    clearToken();
-    redirectToLogin();
+    if (!suppressAuthRedirect) {
+      clearToken();
+      redirectToLogin();
+    }
     const parsed = await safeJson(res);
     throw new ApiError(401, parsed);
   }
@@ -227,23 +254,59 @@ async function safeJson(res: Response): Promise<Record<string, unknown>> {
 // API functions
 // ---------------------------------------------------------------------------
 
-export function login(
+export async function login(
   username: string,
   password: string,
 ): Promise<LoginResponse> {
-  return request<LoginResponse>("/login", {
-    method: "POST",
-    body: { username, password },
-    auth: false,
-  });
+  try {
+    return await request<LoginResponse>("/login", {
+      method: "POST",
+      body: { username, password },
+      auth: false,
+    });
+  } catch (err) {
+    // A login refused for a required password reset (403
+    // password_reset_required) is not a hard failure: the backend hands back a
+    // limited-scope reset token in the body so the caller can drive the
+    // mandatory first password change. Surface it as a resolved
+    // LoginResponse (reset_required=true) rather than throwing.
+    if (
+      err instanceof ApiError &&
+      err.status === 403 &&
+      err.code === "password_reset_required"
+    ) {
+      const resetToken =
+        typeof err.body.reset_token === "string"
+          ? (err.body.reset_token as string)
+          : undefined;
+      const expiresIn =
+        typeof err.body.expires_in === "number"
+          ? (err.body.expires_in as number)
+          : 0;
+      return {
+        reset_required: true,
+        reset_token: resetToken,
+        expires_in: expiresIn,
+        error: "password_reset_required",
+      };
+    }
+    throw err;
+  }
 }
 
+// Change the password. During the bootstrap reset flow the caller passes the
+// limited-scope reset token returned by login(); otherwise the stored session
+// token is used. ``suppressAuthRedirect`` keeps a rejected reset attempt from
+// wiping the session or redirecting away from the login page.
 export function changePassword(
   newPassword: string,
+  resetToken?: string,
 ): Promise<{ status: string }> {
   return request<{ status: string }>("/password", {
     method: "POST",
     body: { new_password: newPassword },
+    token: resetToken,
+    suppressAuthRedirect: resetToken !== undefined,
   });
 }
 
