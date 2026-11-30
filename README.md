@@ -13,6 +13,36 @@ rewriting the core.
 
 > Terraform Registry name: **`terraform-aws-finops-scheduler`**
 
+![Demo: login, rules and an EC2 instance stopped and started by schedule](docs/images/demo.gif)
+
+## Features
+
+- **Recurring rules by tag**: stop or start every instance matching a tag
+  selector — every day, weekdays, specific days of the week or month, or a
+  custom EventBridge cron — in any IANA timezone, with exception dates
+  (holidays).
+- **Manual actions**: start/stop matching instances on demand from the UI.
+- **Audit history**: who/what/when and the per-instance result of every run,
+  with automatic expiry (DynamoDB TTL).
+- **Private by design**: private API Gateway behind a VPC interface endpoint;
+  optional SSM bastion when there is no VPN.
+- **Own authentication**: operator credential in Secrets Manager, JWT
+  sessions, login lockout, forced password change on first login.
+- **Scale-to-zero**: one Lambda, on-demand DynamoDB, EventBridge Scheduler.
+- **Extensible**: a resource-provider abstraction ready for ECS, EKS, RDS and
+  Elastic Beanstalk ([roadmap](#roadmap)).
+
+| Rules with the schedule builder | Audit history |
+|---|---|
+| ![Rules](docs/images/rule-new.png) | ![History](docs/images/history.png) |
+
+## Documentation
+
+- [Setup runbook](docs/RUNBOOK.md) — deploy, first login, access, teardown, troubleshooting.
+- [User guide](docs/USER_GUIDE.md) — every screen of the UI, with screenshots.
+- [Local testing](docs/LOCAL_TESTING.md) — run the whole stack locally at zero cost.
+- [Contributing](docs/CONTRIBUTING.md) · [Security policy](SECURITY.md)
+
 ## Architecture
 
 ```
@@ -131,6 +161,7 @@ credential — after which normal login issues a JWT.
 | `name_prefix` | string | `finops-scheduler` | Resource name prefix. |
 | `region` | string | `""` | Region for building service names (defaults to provider). |
 | `tags` | map(string) | `{}` | Extra tags merged onto resources. |
+| `enable_secret_resource_policy` | bool | `true` | Restrict the auth secret to the Lambda role only. Set `false` in accounts without a separate admin/break-glass role (see the [runbook](docs/RUNBOOK.md#choosing-enable_secret_resource_policy)). |
 
 ## Outputs
 
@@ -188,9 +219,36 @@ npm test                      # Vitest + React Testing Library
   creates a `vX.Y.Z` tag and GitHub Release, which the public Terraform Registry
   indexes.
 
+## Roadmap
+
+The MVP manages **Amazon EC2**. Next, already visible (greyed out) in the UI:
+
+- [ ] Amazon ECS (services' desired count)
+- [ ] Amazon EKS (node groups)
+- [ ] Amazon RDS / Aurora
+- [ ] AWS Elastic Beanstalk
+- [ ] Optional custom domain (`enable_custom_domain`), decoupled from the private endpoint
+
+Ideas and requests: open a [feature request](../../issues/new/choose).
+
+## Known limitations
+
+- The private custom domain uses a public ACM certificate that must be
+  DNS-validated in a **public** zone; a purely private name never validates.
+  See the [runbook](docs/RUNBOOK.md#known-limitations).
+- Validated end to end in a real AWS account: Lambda API + UI, DynamoDB,
+  Secrets Manager, EventBridge Scheduler and EC2 start/stop by tags. The
+  private network layer (custom domain + bastion tunnel) is not yet validated
+  end to end.
+
 ## Extending beyond EC2
 
 Implement the `ResourceProvider` protocol (`resolve` / `start` / `stop`) in
-`backend/services/` for the new compute type and register it; the router,
-domain, scheduling, and history layers are unchanged. Rules default to the
-`ec2` provider.
+`backend/services/` for the new compute type and register it (import the
+module from `router.py` so registration also happens in a fresh Lambda
+process); the router, domain, scheduling, and history layers are unchanged.
+Rules default to the `ec2` provider. See [CONTRIBUTING](docs/CONTRIBUTING.md).
+
+## License
+
+[Apache License 2.0](LICENSE).
