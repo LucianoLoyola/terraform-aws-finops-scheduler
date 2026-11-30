@@ -142,14 +142,15 @@ the app created belong to the module's schedule group and are removed with it.
 
 ## Known limitations
 
-- **Custom domain certificate.** The module requests a public ACM certificate
-  with DNS validation but does not create the validation records. ACM can only
-  validate a name whose CNAME is publicly resolvable
-  ([ACM DNS validation](https://docs.aws.amazon.com/acm/latest/userguide/dns-validation.html)),
-  so a purely private name (e.g. `*.internal`) never validates. Use a subdomain
-  of a public domain you own and create the validation CNAME in its public
-  zone. Making the custom domain optional (`enable_custom_domain`) is on the
-  roadmap.
+- **Custom domain certificate.** The module requests an ACM certificate with
+  DNS validation but does **not** create the validation CNAME records; you must
+  add them yourself in your DNS
+  ([ACM DNS validation](https://docs.aws.amazon.com/acm/latest/userguide/dns-validation.html)).
+  In our tests, a name that only existed in a Route53 private hosted zone
+  (`*.internal`) never validated and `apply` hung on the certificate until it
+  failed. Use a subdomain of a public domain you own and create the validation
+  CNAME in its public zone. Making the custom domain optional
+  (`enable_custom_domain`) is on the roadmap.
 - **Validated scope.** The application core (Lambda API + SPA, DynamoDB,
   Secrets Manager, EventBridge Scheduler, EC2 start/stop by tags) has been
   validated end to end in a real AWS account. The private network layer

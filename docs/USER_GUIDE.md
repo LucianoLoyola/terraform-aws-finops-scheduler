@@ -112,7 +112,10 @@ per-instance result. Records expire automatically after `history_ttl_days`
 
 - Start with a single non-critical instance and a schedule a few minutes
   ahead to confirm the setup end to end.
-- Remember that a stopped EC2 instance still pays for its EBS volumes and any
-  public IPv4 address ([EC2 on-demand pricing](https://aws.amazon.com/ec2/pricing/on-demand/)).
+- Stopping an instance does not delete it or its EBS volumes, but it erases
+  instance store data ([Stop and start Amazon EC2 instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Stop_Start.html)).
+  Do not schedule instances that keep state only on instance store. Check
+  [EBS pricing](https://aws.amazon.com/ebs/pricing/) for what keeps billing
+  while an instance is stopped.
 - Do not tag instances that must never be stopped (production databases,
   stateful single nodes) with the scheduler tag.
