@@ -129,3 +129,20 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "enable_secret_resource_policy" {
+  description = <<-EOT
+    Whether to attach the Allow-only-Lambda-role + explicit-Deny resource
+    policy to the Auth_Secret (Req 9.1, 9.2, 9.4). Defaults to true.
+
+    Set to false in accounts where the policy would lock out the only
+    available administrative principal (e.g. a personal/sandbox account with
+    no separate break-glass role from the account's AdministratorAccess).
+    AWS rejects PutResourcePolicy with "This resource policy will not allow
+    you to manage this secret in the future" in that situation. In an
+    organization with a management-account break-glass role distinct from
+    the Lambda execution role, leave this enabled.
+  EOT
+  type        = bool
+  default     = true
+}

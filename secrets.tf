@@ -95,7 +95,17 @@ data "aws_iam_policy_document" "auth_secret" {
   }
 }
 
+# Gated by var.enable_secret_resource_policy (default true). AWS rejects
+# PutResourcePolicy with "This resource policy will not allow you to manage
+# this secret in the future" in accounts where the Lambda role is the only
+# principal left with access and there is no separate break-glass/org-admin
+# role — e.g. a personal/sandbox account whose AdministratorAccess role is
+# itself not the Lambda role. Set the variable to false in that situation
+# (see variable description and docs/blog-assets/logs for the finding from a
+# real deployment test). In an account with a management-account break-glass
+# role distinct from the Lambda role, leave the default (true) enabled.
 resource "aws_secretsmanager_secret_policy" "auth" {
+  count               = var.enable_secret_resource_policy ? 1 : 0
   secret_arn          = aws_secretsmanager_secret.auth.arn
   block_public_policy = true
   policy              = data.aws_iam_policy_document.auth_secret.json
