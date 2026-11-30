@@ -2,7 +2,7 @@
 
 [![Terraform Registry](https://img.shields.io/badge/terraform%20registry-LucianoLoyola%2Ffinops--scheduler%2Faws-7B42BC?logo=terraform)](https://registry.terraform.io/modules/LucianoLoyola/finops-scheduler/aws/latest)
 [![Release](https://img.shields.io/github/v/release/LucianoLoyola/terraform-aws-finops-scheduler)](https://github.com/LucianoLoyola/terraform-aws-finops-scheduler/releases)
-[![License](https://img.shields.io/github/license/LucianoLoyola/terraform-aws-finops-scheduler)](LICENSE)
+[![License](https://img.shields.io/github/license/LucianoLoyola/terraform-aws-finops-scheduler)](https://github.com/LucianoLoyola/terraform-aws-finops-scheduler/blob/main/LICENSE)
 
 Low-cost, serverless tool to schedule and manually trigger **start/stop of
 Amazon EC2 instances**, with a private web UI, its own authentication, and
@@ -17,7 +17,7 @@ rewriting the core.
 
 > Terraform Registry: [`LucianoLoyola/finops-scheduler/aws`](https://registry.terraform.io/modules/LucianoLoyola/finops-scheduler/aws/latest)
 
-![Demo: login, rules and an EC2 instance stopped and started by schedule](docs/images/demo.gif)
+![Demo: login, rules and an EC2 instance stopped and started by schedule](https://raw.githubusercontent.com/LucianoLoyola/terraform-aws-finops-scheduler/main/docs/images/demo.gif)
 
 ## Features
 
@@ -38,18 +38,18 @@ rewriting the core.
 
 | Rules with the schedule builder | Audit history |
 |---|---|
-| ![Rules](docs/images/rule-new.png) | ![History](docs/images/history.png) |
+| ![Rules](https://raw.githubusercontent.com/LucianoLoyola/terraform-aws-finops-scheduler/main/docs/images/rule-new.png) | ![History](https://raw.githubusercontent.com/LucianoLoyola/terraform-aws-finops-scheduler/main/docs/images/history.png) |
 
 ## Documentation
 
-- [Setup runbook](docs/RUNBOOK.md) — deploy, first login, access, teardown, troubleshooting.
-- [User guide](docs/USER_GUIDE.md) — every screen of the UI, with screenshots.
-- [Local testing](docs/LOCAL_TESTING.md) — run the whole stack locally at zero cost.
-- [Contributing](docs/CONTRIBUTING.md) · [Security policy](SECURITY.md)
+- [Setup runbook](https://github.com/LucianoLoyola/terraform-aws-finops-scheduler/blob/main/docs/RUNBOOK.md) — deploy, first login, access, teardown, troubleshooting.
+- [User guide](https://github.com/LucianoLoyola/terraform-aws-finops-scheduler/blob/main/docs/USER_GUIDE.md) — every screen of the UI, with screenshots.
+- [Local testing](https://github.com/LucianoLoyola/terraform-aws-finops-scheduler/blob/main/docs/LOCAL_TESTING.md) — run the whole stack locally at zero cost.
+- [Contributing](https://github.com/LucianoLoyola/terraform-aws-finops-scheduler/blob/main/docs/CONTRIBUTING.md) · [Security policy](https://github.com/LucianoLoyola/terraform-aws-finops-scheduler/blob/main/SECURITY.md)
 
 ## Architecture
 
-![AWS-FinOps-Scheduler architecture: operators reach a private API Gateway through an execute-api VPC interface endpoint (over VPN/Direct Connect or an optional SSM bastion); a single Lambda serves the API and UI, stores state in DynamoDB and Secrets Manager, and is invoked by EventBridge Scheduler to start or stop EC2 instances selected by tags](docs/images/architecture.png)
+![AWS-FinOps-Scheduler architecture: operators reach a private API Gateway through an execute-api VPC interface endpoint (over VPN/Direct Connect or an optional SSM bastion); a single Lambda serves the API and UI, stores state in DynamoDB and Secrets Manager, and is invoked by EventBridge Scheduler to start or stop EC2 instances selected by tags](https://raw.githubusercontent.com/LucianoLoyola/terraform-aws-finops-scheduler/main/docs/images/architecture.png)
 
 **Request path.** Operators reach the UI over VPN / Direct Connect, or through
 the optional bastion with SSM Session Manager port forwarding, via the
@@ -124,7 +124,7 @@ module "finops_scheduler" {
 }
 ```
 
-See the [Setup runbook](docs/RUNBOOK.md) for the full procedure.
+See the [Setup runbook](https://github.com/LucianoLoyola/terraform-aws-finops-scheduler/blob/main/docs/RUNBOOK.md) for the full procedure.
 
 ## Deploy (Terragrunt)
 
@@ -179,7 +179,7 @@ credential — after which normal login issues a JWT.
 | `name_prefix` | string | `finops-scheduler` | Resource name prefix. |
 | `region` | string | `""` | Region for building service names (defaults to provider). |
 | `tags` | map(string) | `{}` | Extra tags merged onto resources. |
-| `enable_secret_resource_policy` | bool | `true` | Restrict the auth secret to the Lambda role only. Set `false` in accounts without a separate admin/break-glass role (see the [runbook](docs/RUNBOOK.md#choosing-enable_secret_resource_policy)). |
+| `enable_secret_resource_policy` | bool | `true` | Restrict the auth secret to the Lambda role only. Set `false` in accounts without a separate admin/break-glass role (see the [runbook](https://github.com/LucianoLoyola/terraform-aws-finops-scheduler/blob/main/docs/RUNBOOK.md#choosing-enable_secret_resource_policy)). |
 
 ## Outputs
 
@@ -247,13 +247,13 @@ The MVP manages **Amazon EC2**. Next, already visible (greyed out) in the UI:
 - [ ] AWS Elastic Beanstalk
 - [ ] Optional custom domain (`enable_custom_domain`), decoupled from the private endpoint
 
-Ideas and requests: open a [feature request](../../issues/new/choose).
+Ideas and requests: open a [feature request](https://github.com/LucianoLoyola/terraform-aws-finops-scheduler/issues/new/choose).
 
 ## Known limitations
 
 - The private custom domain uses a public ACM certificate that must be
   DNS-validated in a **public** zone; a purely private name never validates.
-  See the [runbook](docs/RUNBOOK.md#known-limitations).
+  See the [runbook](https://github.com/LucianoLoyola/terraform-aws-finops-scheduler/blob/main/docs/RUNBOOK.md#known-limitations).
 - Validated end to end in a real AWS account: Lambda API + UI, DynamoDB,
   Secrets Manager, EventBridge Scheduler and EC2 start/stop by tags. The
   private network layer (custom domain + bastion tunnel) is not yet validated
@@ -265,8 +265,8 @@ Implement the `ResourceProvider` protocol (`resolve` / `start` / `stop`) in
 `backend/services/` for the new compute type and register it (import the
 module from `router.py` so registration also happens in a fresh Lambda
 process); the router, domain, scheduling, and history layers are unchanged.
-Rules default to the `ec2` provider. See [CONTRIBUTING](docs/CONTRIBUTING.md).
+Rules default to the `ec2` provider. See [CONTRIBUTING](https://github.com/LucianoLoyola/terraform-aws-finops-scheduler/blob/main/docs/CONTRIBUTING.md).
 
 ## License
 
-[Apache License 2.0](LICENSE).
+[Apache License 2.0](https://github.com/LucianoLoyola/terraform-aws-finops-scheduler/blob/main/LICENSE).
