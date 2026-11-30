@@ -26,3 +26,13 @@ backend/static/index.html
 
 # Kiro spec artifacts (kept locally, not published)
 .kiro/
+*.tfplan
+
+# Local test inputs (account-specific IDs) — keep examples/ as the public reference
+*.tfvars
+*.tfvars.*
+
+# Internal working notes and raw evidence from real-account tests
+# (contain account IDs and short-lived tokens; not part of the published module)
+CLAUDE.md
+docs/blog-assets/
