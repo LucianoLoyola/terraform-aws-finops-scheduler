@@ -81,6 +81,16 @@ label {
   font-weight: 500;
 }
 
+/* Base document: allow natural vertical scrolling so pages taller than the
+   viewport are fully reachable. No fixed heights / overflow:hidden here. */
+html,
+body,
+#root {
+  height: auto;
+  min-height: 100%;
+  overflow-y: auto;
+}
+
 /* Layout */
 .app-shell {
   min-height: 100vh;
@@ -106,6 +116,9 @@ label {
 }
 
 .nav-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   color: #cbd5e1;
   text-decoration: none;
   padding: 0.25rem 0.5rem;
@@ -118,8 +131,21 @@ label {
 }
 
 .navbar .logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   background: transparent;
   border-color: rgba(255, 255, 255, 0.4);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Navbar icons inherit the surrounding text color (currentColor) so they
+   track the link/disabled/hover states and stay legible on the dark bg. */
+.nav-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex-shrink: 0;
 }
 
 .content {
@@ -133,6 +159,9 @@ label {
   min-height: 100vh;
   display: grid;
   place-items: center;
+  /* justify centered, but align to start so content taller than the viewport
+     is not clipped at the top and remains scrollable. */
+  align-items: safe center;
   padding: 1rem;
 }
 
@@ -341,4 +370,90 @@ label {
   border: none;
   color: var(--danger);
   padding: 0;
+}
+
+/* Disabled/planned nav items (future services: ECS, EKS, RDS, Beanstalk). */
+.nav-disabled {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #64748b;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius);
+  cursor: not-allowed;
+  opacity: 0.5;
+  user-select: none;
+}
+
+/* Home page */
+.home {
+  position: relative;
+}
+
+.home-hero {
+  max-width: 640px;
+}
+
+.home-hero p {
+  margin: 0 0 0.75rem;
+}
+
+.home-cta {
+  margin-top: 1rem;
+}
+
+.home-link {
+  color: var(--primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.home-link:hover {
+  text-decoration: underline;
+}
+
+/* Version + recent-changes badge, pinned to the bottom-right of the viewport. */
+.version-badge {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 10;
+  max-width: 320px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.version-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.version-label {
+  font-weight: 500;
+}
+
+.version-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.changes-title {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.version-badge ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.version-badge li {
+  margin-bottom: 0.2rem;
 }
