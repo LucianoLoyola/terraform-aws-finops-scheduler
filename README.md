@@ -246,6 +246,7 @@ The MVP manages **Amazon EC2**. Next, already visible (greyed out) in the UI:
 - [ ] Amazon RDS / Aurora
 - [ ] AWS Elastic Beanstalk
 - [ ] Optional custom domain (`enable_custom_domain`), decoupled from the private endpoint
+- [ ] Optional public exposure mode: SPA on a private S3 bucket + CloudFront (Origin Access Control) for teams without VPN; the private API stays the default
 
 Ideas and requests: open a [feature request](https://github.com/LucianoLoyola/terraform-aws-finops-scheduler/issues/new/choose).
 
