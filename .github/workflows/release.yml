@@ -23,14 +23,53 @@ jobs:
   release-please:
     name: Semantic version + GitHub Release
     runs-on: ubuntu-latest
+    outputs:
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      release_created: ${{ steps.release.outputs.release_created }}
     steps:
       # release-please maintains a release PR from conventional commits; when
       # that PR is merged it creates the vX.Y.Z tag and the GitHub Release that
       # the Terraform Registry indexes.
       - name: Run release-please
+        id: release
         uses: googleapis/release-please-action@v5.0.0
         with:
           release-type: simple
           package-name: terraform-aws-finops-scheduler
           # Tag format vX.Y.Z as required by the Terraform Registry (Req 15.4).
           include-v-in-tag: true
+
+  verify-published-module:
+    name: Verify the tagged module (post-release smoke)
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    env:
+      TERRAFORM_VERSION: "1.16.2"
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4.0.1
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+
+      - name: Validate the tagged module (offline)
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate -no-color
+
+      - name: Validate the complete example against the tagged source
+        working-directory: examples/complete
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate -no-color
+
+      - name: Summary
+        run: |
+          echo "### Release ${{ needs.release-please.outputs.tag_name }} verified" >> "$GITHUB_STEP_SUMMARY"
+          echo "Module + examples/complete validate cleanly at this tag." >> "$GITHUB_STEP_SUMMARY"
+          echo "Public Terraform Registry indexes new tags automatically for public repos." >> "$GITHUB_STEP_SUMMARY"
