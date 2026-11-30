@@ -1,0 +1,7 @@
+# Code owners for AWS-FinOps-Scheduler.
+#
+# Every pull request requires review/approval from an owner listed below
+# before it can be merged into `main` (paired with the branch protection rule
+# requiring a CODEOWNERS review). See docs/CONTRIBUTING.md.
+
+* @LucianoLoyola
