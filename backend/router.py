@@ -17,6 +17,7 @@ present here as clearly-marked seams so no code is orphaned.
 from __future__ import annotations
 
 import base64
+import hmac
 import json
 import os
 from typing import Any, Callable, Optional
@@ -35,6 +36,7 @@ from domain.actions import ManualActionValidationError, parse_manual_action
 from domain.rules import RuleValidationError, validate_rule
 from repositories import config_repo, rules_repo
 from repositories.history_repo import HistoryWriteError
+from services import ec2_service  # noqa: F401 - import registers EC2Provider
 from services import scheduler_service
 from services.actions_service import execute_manual_action
 from services.resource_provider import TagQueryError
@@ -158,9 +160,24 @@ def login(event: dict, context: Any = None) -> dict:
     stored_hash = secret.get("password_hash") or ""
 
     username_ok = username == stored_username
-    # Always run bcrypt verification so timing does not disclose whether the
-    # username matched; ``verify_password`` returns False for an empty hash.
-    password_ok = secrets.verify_password(password, stored_hash)
+
+    # Bootstrap case: Terraform cannot compute a bcrypt hash, so the freshly
+    # seeded secret carries a literal placeholder in `password_hash` and the
+    # real temporary credential in `initial_password` (plaintext) alongside
+    # `must_reset=true`. Until the first password change, authenticate against
+    # that plaintext value instead of bcrypt-verifying a hash that can never
+    # match. Once `set_password` runs, `password_hash` holds a real bcrypt hash
+    # and this branch is never taken again (the placeholder is gone).
+    if stored_hash == secrets.PLACEHOLDER_PASSWORD_HASH and secret.get(
+        "must_reset"
+    ) is True:
+        initial_password = secret.get("initial_password") or ""
+        password_ok = hmac.compare_digest(password, initial_password)
+    else:
+        # Always run bcrypt verification so timing does not disclose whether
+        # the username matched; ``verify_password`` returns False for an
+        # empty/malformed hash.
+        password_ok = secrets.verify_password(password, stored_hash)
 
     if not (username_ok and password_ok):
         # Indistinguishable failure: unknown user and wrong password are
@@ -757,6 +774,11 @@ def route_http(event: dict, context: Any = None) -> dict:
         # (Req 10.3, 10.4), implemented in a later task.
         return serve_spa(event, context)
     except Exception:  # noqa: BLE001 - error masking is the point (Req 10.7)
+        # Log the real traceback to CloudWatch for operators; the client only
+        # ever sees the generic internal_error body (no detail leaked, Req 10.7).
+        import logging
+
+        logging.getLogger(__name__).exception("unhandled error in route_http")
         return _json_response(500, {"error": "internal_error"})
 
 

@@ -46,6 +46,7 @@ from passlib.context import CryptContext
 __all__ = [
     "AUTH_SECRET_ENV_VAR",
     "SECRET_FIELDS",
+    "PLACEHOLDER_PASSWORD_HASH",
     "get_secretsmanager_client",
     "reset_client",
     "secret_id",
@@ -62,6 +63,13 @@ AUTH_SECRET_ENV_VAR = "AUTH_SECRET_ID"
 
 # The four fields that make up the Auth_Secret (design.md "Auth Secret Shape").
 SECRET_FIELDS = ("username", "password_hash", "jwt_signing_key", "must_reset")
+
+# Literal value Terraform writes into `password_hash` at bootstrap, since it
+# cannot compute a bcrypt hash natively (secrets.tf). While this placeholder is
+# present AND must_reset is true, the router authenticates against the
+# plaintext `initial_password` field instead of bcrypt-verifying this string
+# (which could never match any real hash). Cleared on the first set_password.
+PLACEHOLDER_PASSWORD_HASH = "PLACEHOLDER_SET_ON_FIRST_LOGIN"
 
 # bcrypt hashing context (Req 8.4). ``deprecated="auto"`` lets us transparently
 # rehash if the configured rounds ever change; only bcrypt is enabled.
