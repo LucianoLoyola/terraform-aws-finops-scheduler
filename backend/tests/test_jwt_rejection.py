@@ -46,7 +46,7 @@ missing_or_garbage_tokens = st.one_of(
 )
 
 
-@settings(max_examples=100)
+@settings()
 @given(token=missing_or_garbage_tokens, signing_key=signing_keys)
 def test_missing_or_malformed_tokens_are_rejected(
     token: str, signing_key: str
@@ -56,7 +56,7 @@ def test_missing_or_malformed_tokens_are_rejected(
         validate_token(token, signing_key)
 
 
-@settings(max_examples=100)
+@settings()
 @given(
     subject=usernames,
     signing_key=signing_keys,
@@ -81,7 +81,7 @@ def test_tampered_tokens_are_rejected(
         validate_token(tampered, signing_key)
 
 
-@settings(max_examples=100)
+@settings()
 @given(
     subject=usernames,
     signing_key=signing_keys,
@@ -98,7 +98,7 @@ def test_wrong_signing_key_is_rejected(
         validate_token(token, wrong_key)
 
 
-@settings(max_examples=100)
+@settings()
 @given(
     subject=usernames,
     signing_key=signing_keys,

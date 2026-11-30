@@ -41,7 +41,7 @@ class _RecordingEC2:
         return {"StoppingInstances": [{"InstanceId": i} for i in InstanceIds]}
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(matched=_matched, action=_action)
 def test_action_invokes_provider_on_exactly_matched(
     matched: list[str], action: str

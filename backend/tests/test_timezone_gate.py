@@ -38,7 +38,7 @@ def _rule_with_tz(tz) -> dict:
     }
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(tz=st.sampled_from(_VALID_TZS))
 def test_valid_timezones_are_accepted(tz: str) -> None:
     assert schedule.is_valid_timezone(tz) is True
@@ -52,7 +52,7 @@ _arbitrary_tz = st.one_of(
 )
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(tz=_arbitrary_tz)
 def test_invalid_timezones_are_rejected(tz: str) -> None:
     # Only assert on strings the gate deems invalid (Hypothesis may draw a valid one).

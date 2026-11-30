@@ -97,7 +97,7 @@ def _create_auth_secret(username: str, password: str, signing_key: str) -> None:
     )
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(username=_usernames, password=_passwords, signing_key=_signing_keys)
 def test_valid_login_while_must_reset_is_refused_without_token(
     username: str, password: str, signing_key: str

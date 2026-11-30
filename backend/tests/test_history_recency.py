@@ -69,7 +69,7 @@ _epochs = st.lists(
 )
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(epochs=_epochs)
 def test_history_is_returned_most_recent_first(epochs: list[int]) -> None:
     with mock_aws():

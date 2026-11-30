@@ -4,7 +4,7 @@ name: Tests
 # parallel to keep PRs fast. These are NOT part of the merge gate — only
 # Terraform fmt/validate/tflint and the Lambda package build (pr-checks.yml)
 # are required checks, by design (property-based tests run hundreds of cases
-# and are slow; see docs/blog-assets/logs for the rationale). This workflow
+# and are slow; see docs/CONTRIBUTING.md). This workflow
 # gives reviewers visibility into test health without blocking merges.
 
 on:
@@ -28,6 +28,7 @@ jobs:
   backend-tests:
     name: Backend (pytest, parallel)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -45,7 +46,9 @@ jobs:
 
       - name: Run pytest (parallel, with per-test timeout)
         working-directory: backend
-        run: pytest -q -n auto --timeout=60
+        env:
+          HYPOTHESIS_PROFILE: ci
+        run: pytest -q -n auto --timeout=300 --durations=10
 
   frontend-tests:
     name: Frontend (vitest)

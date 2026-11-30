@@ -16,7 +16,7 @@ from hypothesis import strategies as st
 from domain.history import SECONDS_PER_DAY, compute_ttl
 
 
-@settings(max_examples=100)
+@settings()
 @given(
     created_at_epoch=st.integers(min_value=0, max_value=4_102_444_800),  # up to year ~2100
     history_ttl_days=st.integers(min_value=1, max_value=365),

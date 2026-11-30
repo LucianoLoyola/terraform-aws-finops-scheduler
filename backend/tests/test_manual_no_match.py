@@ -73,7 +73,7 @@ class _NoMatchProvider:
         raise AssertionError("stop must not be invoked on a no-match")
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(selector=_selector, action=_action)
 def test_no_match_records_none_affected(selector, action: str) -> None:
     with mock_aws():

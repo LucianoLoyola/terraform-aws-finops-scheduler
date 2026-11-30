@@ -85,7 +85,7 @@ def _login(username: str, password: str) -> dict:
     return router.route_http(event)
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(
     bad_passwords=st.lists(_wrong_passwords, min_size=5, max_size=8),
 )
@@ -119,7 +119,7 @@ def test_lockout_after_five_failures_within_window(bad_passwords: list[str]) -> 
     secrets.reset_client()
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(bad_passwords=st.lists(_wrong_passwords, min_size=0, max_size=4))
 def test_fewer_than_five_failures_do_not_lock_out(bad_passwords: list[str]) -> None:
     # Below the threshold, a subsequent correct login still succeeds and the

@@ -70,7 +70,7 @@ def _ids_and_failing(draw):
     return ids, failing
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(data=_ids_and_failing(), action=_action)
 def test_per_instance_errors_are_isolated(data, action: str) -> None:
     ids, failing = data

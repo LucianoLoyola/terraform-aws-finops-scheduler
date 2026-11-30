@@ -114,7 +114,7 @@ def _body(resp: dict) -> dict:
     return json.loads(resp["body"])
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(create_body=_valid_rule_body(), edited_body=_valid_rule_body())
 def test_rule_crud_round_trip_and_not_found(create_body: dict, edited_body: dict) -> None:
     with mock_aws():

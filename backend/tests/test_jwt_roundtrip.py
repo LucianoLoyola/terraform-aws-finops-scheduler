@@ -40,7 +40,7 @@ signing_keys = st.text(
 lifetimes = st.integers(min_value=MIN_LIFETIME_SECONDS, max_value=MAX_LIFETIME_SECONDS)
 
 
-@settings(max_examples=100)
+@settings()
 @given(subject=usernames, signing_key=signing_keys, lifetime=lifetimes)
 def test_issue_validate_roundtrip_with_bounded_expiry(
     subject: str, signing_key: str, lifetime: int
@@ -58,7 +58,7 @@ def test_issue_validate_roundtrip_with_bounded_expiry(
     assert MIN_LIFETIME_SECONDS <= delta <= MAX_LIFETIME_SECONDS
 
 
-@settings(max_examples=100)
+@settings()
 @given(subject=usernames, signing_key=signing_keys)
 def test_default_lifetime_is_within_bounds(subject: str, signing_key: str) -> None:
     # Default lifetime (15 min) also validates and stays within bounds (Req 7.3).
