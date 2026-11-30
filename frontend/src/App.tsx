@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { isAuthenticated } from "./api/client";
 import Layout from "./components/Layout";
 import LoginPage from "./pages/LoginPage";
+import HomePage from "./pages/HomePage";
 import InstancesPage from "./pages/InstancesPage";
 import RulesPage from "./pages/RulesPage";
 import HistoryPage from "./pages/HistoryPage";
@@ -26,12 +27,13 @@ export default function App() {
           </RequireAuth>
         }
       >
-        <Route index element={<Navigate to="/instances" replace />} />
+        <Route index element={<Navigate to="/home" replace />} />
+        <Route path="/home" element={<HomePage />} />
         <Route path="/instances" element={<InstancesPage />} />
         <Route path="/rules" element={<RulesPage />} />
         <Route path="/history" element={<HistoryPage />} />
       </Route>
-      <Route path="*" element={<Navigate to="/instances" replace />} />
+      <Route path="*" element={<Navigate to="/home" replace />} />
     </Routes>
   );
 }

@@ -153,8 +153,42 @@ export function clearToken(): void {
   localStorage.removeItem(TOKEN_KEY);
 }
 
+// Decode a JWT payload without verifying the signature (the backend verifies it
+// on every request). Used only to check the local `exp` so an obviously-expired
+// session sends the user back to login instead of into a protected page.
+function decodeJwtPayload(token: string): Record<string, unknown> | null {
+  const parts = token.split(".");
+  if (parts.length !== 3) {
+    return null;
+  }
+  try {
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const json = atob(base64);
+    return JSON.parse(json) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
 export function isAuthenticated(): boolean {
-  return getToken() !== null;
+  const token = getToken();
+  if (!token) {
+    return false;
+  }
+  // Treat a missing/expired `exp` as unauthenticated so protected routes always
+  // fall back to the login screen when the session is not usable.
+  const payload = decodeJwtPayload(token);
+  const exp = payload && typeof payload.exp === "number" ? payload.exp : null;
+  if (exp === null) {
+    // Not a decodable JWT — drop it and require a fresh login.
+    clearToken();
+    return false;
+  }
+  if (exp * 1000 <= Date.now()) {
+    clearToken();
+    return false;
+  }
+  return true;
 }
 
 function redirectToLogin(): void {

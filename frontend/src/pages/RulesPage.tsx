@@ -294,6 +294,7 @@ export default function RulesPage() {
               <tr>
                 <th>Name</th>
                 <th>Action</th>
+                <th>Targets</th>
                 <th>Schedule</th>
                 <th>Timezone</th>
                 <th>Enabled</th>
@@ -305,6 +306,15 @@ export default function RulesPage() {
                 <tr key={rule.rule_id}>
                   <td>{rule.name}</td>
                   <td>{rule.action}</td>
+                  <td>
+                    {Object.keys(rule.tag_selector ?? {}).length === 0
+                      ? "—"
+                      : Object.entries(rule.tag_selector).map(([k, v]) => (
+                          <span className="tag" key={k}>
+                            {k}={v}
+                          </span>
+                        ))}
+                  </td>
                   <td>
                     {rule.schedule_type === "cron"
                       ? rule.cron_expr
