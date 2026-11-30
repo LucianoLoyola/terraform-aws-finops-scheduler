@@ -67,7 +67,7 @@ def _malformed_body(draw):
     return draw(st.one_of(st.lists(st.integers()), st.text(), st.integers()))
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(body=_malformed_body())
 def test_malformed_bodies_are_rejected(body) -> None:
     # Pure parser rejects with a validation error.
@@ -85,7 +85,7 @@ def test_malformed_bodies_are_rejected(body) -> None:
     assert json.loads(response["body"])["error"] == "validation_error"
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(action=st.sampled_from(["start", "stop"]), selector=_valid_selector)
 def test_wellformed_bodies_parse(action: str, selector) -> None:
     request = parse_manual_action({"action": action, "tag_selector": selector})

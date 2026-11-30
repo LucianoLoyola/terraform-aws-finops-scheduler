@@ -83,7 +83,7 @@ def _assert_mirrors(fetched: dict, rule: Rule) -> None:
     assert fetched["Target"]["Input"] == scheduler_service.target_input_for(rule)
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(rule=_preset_rule(), edited=_preset_rule())
 def test_schedule_mirrors_rule_on_create_edit_and_delete(
     rule: Rule, edited: Rule

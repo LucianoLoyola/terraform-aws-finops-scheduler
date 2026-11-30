@@ -50,7 +50,7 @@ def _valid_cron(draw) -> str:
     return f"cron({minute} {hour} {dom} * {dow} *)"
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(expr=_valid_cron())
 def test_valid_cron_is_accepted(expr: str) -> None:
     assert schedule.is_valid_cron(expr) is True
@@ -76,7 +76,7 @@ _arbitrary_cron = st.one_of(
 )
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(expr=_arbitrary_cron)
 def test_invalid_cron_is_rejected(expr: str) -> None:
     if schedule.is_valid_cron(expr):

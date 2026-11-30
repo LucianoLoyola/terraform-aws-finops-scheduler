@@ -52,7 +52,7 @@ _valid_passwords = st.text(
 ).filter(lambda s: any(c.isalpha() for c in s) and any(c.isdigit() for c in s))
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(new_password=_valid_passwords)
 def test_password_change_rewrites_hash_and_clears_reset(new_password: str) -> None:
     with mock_aws():

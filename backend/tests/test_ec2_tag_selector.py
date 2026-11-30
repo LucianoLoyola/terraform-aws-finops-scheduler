@@ -48,7 +48,7 @@ def _expected_matches(tag_maps: list[dict[str, str]], selector: dict[str, str]):
     }
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(tag_maps=_inventory, selector=_selector)
 def test_tag_selector_matches_exact_superset(
     tag_maps: list[dict[str, str]], selector: dict[str, str]

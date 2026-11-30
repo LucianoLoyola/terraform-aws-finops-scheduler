@@ -60,7 +60,7 @@ _OTHER_PROTECTED_ROUTES = sorted(
 )
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(route=st.sampled_from(_OTHER_PROTECTED_ROUTES))
 def test_other_protected_routes_are_gated_while_must_reset(route) -> None:
     method, path = route
@@ -80,7 +80,7 @@ def test_other_protected_routes_are_gated_while_must_reset(route) -> None:
     secrets.reset_client()
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(
     new_password=st.text(
         alphabet=st.characters(min_codepoint=33, max_codepoint=126),
@@ -119,7 +119,7 @@ def test_password_endpoint_proceeds_while_must_reset(new_password: str) -> None:
 # open a session.
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(route=st.sampled_from(_OTHER_PROTECTED_ROUTES))
 def test_reset_scoped_token_is_rejected_on_other_routes(route) -> None:
     method, path = route
@@ -139,7 +139,7 @@ def test_reset_scoped_token_is_rejected_on_other_routes(route) -> None:
     secrets.reset_client()
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(
     new_password=st.text(
         alphabet=st.characters(min_codepoint=33, max_codepoint=126),

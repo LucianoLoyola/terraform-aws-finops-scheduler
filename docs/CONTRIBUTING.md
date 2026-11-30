@@ -32,6 +32,9 @@ pytest -q -n auto          # parallel run; -n auto uses all CPU cores
 Property-based tests (Hypothesis) run 100+ generated cases per property by
 design — expect the full suite to take a few minutes locally. CI runs it in
 parallel via `pytest-xdist` and as a **non-blocking** check (see below).
+CI uses a lighter Hypothesis profile (`HYPOTHESIS_PROFILE=ci`, 25 examples per
+property, no deadline) because shared runners are slower; run it locally with
+`HYPOTHESIS_PROFILE=ci pytest -q -n auto` for a quick pass.
 
 ### Frontend (Node >= 20)
 

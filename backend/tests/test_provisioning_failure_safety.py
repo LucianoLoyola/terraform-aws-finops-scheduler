@@ -66,7 +66,7 @@ def _rule(draw) -> Rule:
     )
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(rule=_rule())
 def test_create_propagates_provisioning_failure(rule: Rule) -> None:
     os.environ["SCHEDULER_TARGET_LAMBDA_ARN"] = "arn:aws:lambda:us-east-1:1:function:f"

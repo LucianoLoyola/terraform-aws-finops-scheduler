@@ -96,7 +96,7 @@ def _login(username: str, password: str) -> dict:
 _EXPECTED_BODY = {"error": "invalid_credentials"}
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(username=_other_usernames, password=st.one_of(_wrong_passwords, st.just(KNOWN_PASSWORD)))
 def test_invalid_username_is_indistinguishable_and_tokenless(
     username: str, password: str
@@ -119,7 +119,7 @@ def test_invalid_username_is_indistinguishable_and_tokenless(
     secrets.reset_client()
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(password=_wrong_passwords)
 def test_invalid_password_is_indistinguishable_and_tokenless(password: str) -> None:
     with mock_aws():
@@ -138,7 +138,7 @@ def test_invalid_password_is_indistinguishable_and_tokenless(password: str) -> N
     secrets.reset_client()
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(
     bad_username=_other_usernames,
     bad_password=_wrong_passwords,

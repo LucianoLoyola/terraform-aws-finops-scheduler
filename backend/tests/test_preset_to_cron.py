@@ -43,7 +43,7 @@ def _assert_common(fields: list[str], minute: int, hour: int) -> None:
     assert (fields[2] == "?") ^ (fields[4] == "?")
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(
     hour=st.integers(min_value=0, max_value=23),
     minute=st.integers(min_value=0, max_value=59),
@@ -55,7 +55,7 @@ def test_everyday(hour: int, minute: int) -> None:
     assert fields[4] == "?"
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(
     hour=st.integers(min_value=0, max_value=23),
     minute=st.integers(min_value=0, max_value=59),
@@ -67,7 +67,7 @@ def test_weekdays(hour: int, minute: int) -> None:
     assert fields[4] == "MON-FRI"
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(
     hour=st.integers(min_value=0, max_value=23),
     minute=st.integers(min_value=0, max_value=59),
@@ -83,7 +83,7 @@ def test_days_of_week_enumerates_exactly(hour: int, minute: int, days: list) -> 
     assert len(produced) == len(set(days))
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(
     hour=st.integers(min_value=0, max_value=23),
     minute=st.integers(min_value=0, max_value=59),

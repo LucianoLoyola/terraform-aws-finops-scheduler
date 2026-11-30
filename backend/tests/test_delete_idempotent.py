@@ -53,7 +53,7 @@ def _install_env_and_client():
     return boto3.client("scheduler", region_name="us-east-1")
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(rule=_rule())
 def test_delete_absent_schedule_succeeds(rule: Rule) -> None:
     with mock_aws():

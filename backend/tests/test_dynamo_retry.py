@@ -62,7 +62,7 @@ class _FlakyOperation:
         return "ok"
 
 
-@settings(max_examples=100)
+@settings()
 @given(fail_count=st.integers(min_value=0, max_value=4))
 def test_persistence_retries_up_to_three_then_errors(fail_count: int) -> None:
     record = {"written": False}

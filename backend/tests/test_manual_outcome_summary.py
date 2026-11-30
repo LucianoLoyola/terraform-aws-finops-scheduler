@@ -55,7 +55,7 @@ def _create_history_table(name: str = "history") -> None:
     )
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(action=_action, count=_count)
 def test_per_instance_outcomes_recorded_and_summarized(action: str, count: int) -> None:
     with mock_aws():

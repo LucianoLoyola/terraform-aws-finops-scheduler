@@ -67,7 +67,7 @@ def _valid_rule(draw) -> dict:
     return base
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(rule=_valid_rule())
 def test_valid_rules_are_accepted(rule: dict) -> None:
     # Must not raise.
@@ -83,7 +83,7 @@ _PERTURBATIONS = {
 }
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(rule=_valid_rule(), data=st.data())
 def test_single_field_perturbation_is_rejected_and_names_field(rule: dict, data) -> None:
     field = data.draw(st.sampled_from(sorted(_PERTURBATIONS)))

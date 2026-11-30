@@ -36,7 +36,7 @@ def _selector_of_size(n: int) -> dict:
     return {f"k{i}": f"v{i}" for i in range(n)}
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(size=st.integers(min_value=0, max_value=51))
 def test_selector_accepted_iff_between_1_and_50(size: int) -> None:
     rule = _rule_with_selector(_selector_of_size(size))

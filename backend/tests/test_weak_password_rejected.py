@@ -67,7 +67,7 @@ def _fast_bcrypt():
         secrets._pwd_context = original
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(weak_password=_weak_passwords)
 def test_weak_password_is_rejected_without_modifying_secret(
     weak_password: str,

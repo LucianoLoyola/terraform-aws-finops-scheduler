@@ -24,7 +24,7 @@ import router
 # Feature: aws-finops-scheduler, Property 29: Invocation dispatch classification
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(
     method=st.sampled_from(["GET", "POST", "PUT", "DELETE"]),
     path=st.text(min_size=0, max_size=20),
@@ -34,14 +34,14 @@ def test_http_events_classified_as_http(method: str, path: str) -> None:
     assert handler.classify_invocation({"httpMethod": method, "path": path}) == handler.INVOCATION_HTTP
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(rule_id=st.text(min_size=1, max_size=40))
 def test_scheduler_events_classified_as_scheduler(rule_id: str) -> None:
     event = {"source": "scheduler", "rule_id": rule_id}
     assert handler.classify_invocation(event) == handler.INVOCATION_SCHEDULER
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(
     payload=st.dictionaries(
         st.text(min_size=1, max_size=8),
@@ -81,7 +81,7 @@ _spa_route_paths = st.text(
 ).map(lambda s: "/" + s)
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(path=_spa_route_paths)
 def test_non_api_paths_serve_the_spa_with_html(path: str) -> None:
     # A non-/api client-side route (no extension) returns index.html with an
@@ -92,7 +92,7 @@ def test_non_api_paths_serve_the_spa_with_html(path: str) -> None:
     assert response["headers"]["Content-Type"].startswith("text/html")
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(method=st.sampled_from(["GET", "POST", "PUT", "DELETE"]))
 def test_public_api_paths_route_to_rest_handler(method: str) -> None:
     # A path under /api/ is routed to the REST layer; the public health route
@@ -108,7 +108,7 @@ def test_public_api_paths_route_to_rest_handler(method: str) -> None:
 # Feature: aws-finops-scheduler, Property 31: Unhandled REST errors are masked
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(detail=st.text(min_size=1, max_size=40))
 def test_unhandled_errors_are_masked_as_generic_500(detail: str) -> None:
     # Force the health handler to raise an arbitrary unhandled error; the router

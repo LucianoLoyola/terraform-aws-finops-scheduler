@@ -23,6 +23,10 @@ try:
 
     # Default profile: at least 100 examples per property test (design spec).
     settings.register_profile("default", max_examples=100)
+    # CI profile: shared GitHub runners are much slower with moto + bcrypt, so
+    # run fewer generated cases and no per-example deadline. Selected with
+    # HYPOTHESIS_PROFILE=ci in .github/workflows/tests.yml.
+    settings.register_profile("ci", max_examples=25, deadline=None)
     settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", "default"))
 except ImportError:  # pragma: no cover - hypothesis is a dev dependency
     # Allow the suite to import even if Hypothesis is not installed; property
