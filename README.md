@@ -1,5 +1,9 @@
 # AWS-FinOps-Scheduler
 
+[![Terraform Registry](https://img.shields.io/badge/terraform%20registry-LucianoLoyola%2Ffinops--scheduler%2Faws-7B42BC?logo=terraform)](https://registry.terraform.io/modules/LucianoLoyola/finops-scheduler/aws/latest)
+[![Release](https://img.shields.io/github/v/release/LucianoLoyola/terraform-aws-finops-scheduler)](https://github.com/LucianoLoyola/terraform-aws-finops-scheduler/releases)
+[![License](https://img.shields.io/github/license/LucianoLoyola/terraform-aws-finops-scheduler)](LICENSE)
+
 Low-cost, serverless tool to schedule and manually trigger **start/stop of
 Amazon EC2 instances**, with a private web UI, its own authentication, and
 complex recurrence rules. It is deployed **once per AWS account** as a reusable
@@ -11,7 +15,7 @@ The MVP targets EC2; the backend's `services/` layer is abstracted around a
 *resource provider* so RDS/ECS/EKS/Beanstalk can be added later without
 rewriting the core.
 
-> Terraform Registry name: **`terraform-aws-finops-scheduler`**
+> Terraform Registry: [`LucianoLoyola/finops-scheduler/aws`](https://registry.terraform.io/modules/LucianoLoyola/finops-scheduler/aws/latest)
 
 ![Demo: login, rules and an EC2 instance stopped and started by schedule](docs/images/demo.gif)
 
@@ -45,22 +49,18 @@ rewriting the core.
 
 ## Architecture
 
-```
-Operator (VPN / Direct Connect)                 Optional bastion (SSM)
-        │  https://finops-scheduler.<domain>            │ SSM port-forward
-        ▼                                               ▼
- Route53 private zone ─────────► execute-api VPC Interface Endpoint
-                                              │
-                                              ▼
-                         API Gateway REST (PRIVATE, resource policy
-                         allows only the VPC endpoint) ── Lambda proxy
-                                              │
-        ┌─────────────────────────────────────┼───────────────────────────┐
-        ▼                    ▼                 ▼                ▼           ▼
-  Compute_Lambda      DynamoDB (rules,   Secrets Manager   EventBridge   EC2
-  (API + SPA +        history+TTL,       (creds + JWT key, Scheduler     start/
-  scheduler exec)     config)            allow-one/deny)   (1 per rule)  stop
-```
+![AWS-FinOps-Scheduler architecture: operators reach a private API Gateway through an execute-api VPC interface endpoint (over VPN/Direct Connect or an optional SSM bastion); a single Lambda serves the API and UI, stores state in DynamoDB and Secrets Manager, and is invoked by EventBridge Scheduler to start or stop EC2 instances selected by tags](docs/images/architecture.png)
+
+**Request path.** Operators reach the UI over VPN / Direct Connect, or through
+the optional bastion with SSM Session Manager port forwarding, via the
+`execute-api` VPC interface endpoint. The private REST API (with a private
+custom domain in a Route53 private hosted zone and an ACM certificate) proxies
+every request to the Lambda.
+
+**Scheduled path.** Each rule is one EventBridge Scheduler schedule. At rule
+time it invokes the Lambda, which loads the rule from DynamoDB, resolves the
+EC2 instances matching the tag selector, starts or stops them, and records the
+per-instance result in the history table (with TTL).
 
 - **Single Lambda** (Python + boto3) serves the REST API under `/api/*`, serves
   the React SPA (with client-side route fallback to `index.html`), and is the
@@ -85,7 +85,8 @@ Operator (VPN / Direct Connect)                 Optional bastion (SSM)
 │   └── tests/               # pytest + Hypothesis (property-based) + moto
 ├── frontend/                # React 19 + Vite 8 + TypeScript SPA
 ├── scripts/build.sh         # frontend build -> backend/static -> lambda.zip
-└── .github/workflows/       # pr-checks.yml (gate) + release.yml
+├── docs/                    # runbook, user guide, local testing, images + diagram source
+└── .github/workflows/       # pr-checks.yml (gate), tests.yml (informational), release.yml
 ```
 
 ## Prerequisites
@@ -107,6 +108,23 @@ scripts/build.sh            # builds the SPA, vendors deps, emits .build/lambda.
 The script builds the SPA into `backend/static/`, stages the Python backend with
 its runtime dependencies, and produces `.build/lambda.zip`. Point the module's
 `lambda_zip_path` at that artifact.
+
+## Usage
+
+```hcl
+module "finops_scheduler" {
+  source  = "LucianoLoyola/finops-scheduler/aws"
+  version = "~> 0.1"
+
+  vpc_id          = "vpc-0123456789abcdef0"
+  subnet_ids      = ["subnet-aaa", "subnet-bbb"]
+  domain_name     = "finops-scheduler.internal.example.com"
+  hosted_zone_id  = "Z0123456789ABCDEFGHIJ"
+  lambda_zip_path = "${path.root}/lambda.zip" # built with scripts/build.sh
+}
+```
+
+See the [Setup runbook](docs/RUNBOOK.md) for the full procedure.
 
 ## Deploy (Terragrunt)
 

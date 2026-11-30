@@ -39,11 +39,12 @@ scripts/build.sh        # builds the SPA, vendors Python deps -> .build/lambda.z
 
 ## 3. Configure and deploy
 
-Plain Terraform (module from git; switch to the Registry source once published):
+Plain Terraform, from the [Terraform Registry](https://registry.terraform.io/modules/LucianoLoyola/finops-scheduler/aws/latest):
 
 ```hcl
 module "finops_scheduler" {
-  source = "git::https://github.com/LucianoLoyola/terraform-aws-finops-scheduler.git?ref=<tag>"
+  source  = "LucianoLoyola/finops-scheduler/aws"
+  version = "~> 0.1"
 
   name_prefix     = "finops-scheduler"
   vpc_id          = "vpc-0123456789abcdef0"
